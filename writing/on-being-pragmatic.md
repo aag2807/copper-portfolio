@@ -13,11 +13,11 @@ Correct means the program does what it needs to do, for the people who need it, 
 
 ## What pragmatism is not
 
-People hear pragmatic and think lazy, or "just make it work." It is the opposite. Purism is the easy option because it comes with a rulebook. Pragmatism comes with a question, which is what does this actually need, and answering it takes work.
+People hear "pragmatic" and think lazy, or "just make it work." If anything, purism is the lazy option, because it comes with a rulebook. Pragmatism comes with a question (what does this actually need?) and answering it takes work.
 
 A purist knows the answer before looking at the problem: dependency injection everywhere, every function pure, every abstraction abstracted. A pragmatist has to look first.
 
-None of this is an argument against craft. The best engineers I have worked with cared a great deal about quality. They spent that care on the parts that mattered and let the rest be ordinary. A boring function that works is craft. A clever one that needs a comment to be understood is debt.
+The best engineers I have worked with cared a great deal about quality. They spent that care on the parts that mattered and let the rest be ordinary. A boring function that works is craft; a clever one that needs a comment to be understood is debt.
 
 ## The three questions
 
@@ -35,7 +35,7 @@ A banking client once needed a nightly reconciliation job. The first proposal wa
 
 I have also watched a quick script become the ingestion path for a product's entire customer base, still parsing CSV with `split(',')`, still failing silently whenever a field contained a comma. Building something small was the correct call at the time. The failure was that nobody asked the question again once the script became load-bearing.
 
-Both cases went wrong in the same way. A decision was made once and never revisited. Pragmatism is a habit of re-deciding, and it stops working the moment you treat it as a decision.
+Both went wrong the same way: someone made a decision once and nobody revisited it. Pragmatism is a habit of re-deciding, and it stops working the moment you treat it as a decision.
 
 ## Why this site is written in C
 
@@ -49,8 +49,8 @@ Pragmatism only works if you are honest about what you are optimizing for. If yo
 
 > Build the thing the problem needs. Build it well. Do not build the thing you wish the problem needed.
 
-Know what you are optimizing for. Spend rigor where mistakes are expensive. Revisit decisions when the facts change. Let the rest be boring.
+In practice that means knowing what you are optimizing for, spending rigor where mistakes are expensive, and revisiting decisions when the facts change. Everything else is allowed to be boring.
 
 ---
 
-Most of what I know about this I learned by getting it wrong first. That is probably the most pragmatic thing about it.
+Most of what I know about this I learned by getting it wrong first.

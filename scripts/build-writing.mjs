@@ -276,7 +276,7 @@ writeFileSync(
 ${posts
   .map(
     (p) => `    <a href="/writing/${p.slug}" class="row">
-      <div class="flex items-center gap-4 font-mono text-[10.5px] tracking-[.12em] text-muted mb-3.5">
+      <div class="flex items-center gap-4 font-mono text-[11px] tracking-[.12em] text-muted mb-3.5">
         <span>${escapeHtml(p.date)}</span>
         <span class="text-accent">${escapeHtml(p.tag)}</span>
         <span>${p.read} MIN</span>

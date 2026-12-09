@@ -19,9 +19,9 @@
   <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_240px] gap-12 lg:gap-16 pt-12">
     <div class="prose-article">
 <blockquote>
-<p><strong>Editor&#39;s note, December 2026.</strong> The site&#39;s background is now water: a ripple simulation in WebGL, drawn in glyphs, that your pointer drags through like a stick. The Earth described here still turns on the <a href="/this-page-does-not-exist">404 page</a>, where it fits: you&#39;re lost in space. Everything below is still how it works.</p>
+<p><strong>Editor&#39;s note, December 2026.</strong> The site&#39;s background is now water: a ripple simulation in WebGL, drawn in glyphs, with koi swimming under the surface. The Earth described here still turns on the <a href="/this-page-does-not-exist">404 page</a>, which suits it, since you&#39;re lost in space by then anyway. Everything below is still how that page works.</p>
 </blockquote>
-<p>When this was written, there was an Earth turning slowly behind the text, made entirely of characters. There&#39;s a Moon on the left and a bunch of little star clusters. Move your mouse over them and they light up. Switch to dark mode and the night side of the planet gets city lights.</p>
+<p>When I wrote this, an Earth made entirely of characters turned slowly behind every page, with a Moon on the left and a scatter of little star clusters. They light up when your mouse passes over them, and in dark mode the night side of the planet fills with city lights.</p>
 <p>All of it is one canvas and one JavaScript file, no libraries. It&#39;s about 31 KB, or 11 KB gzipped. I want to write down how it works, because a few parts of it were harder than I expected and I learned something from each one.</p>
 <h2 id="the-earth-is-a-grid">The Earth is a grid</h2>
 <p>The globe is a grid of cells, one character per cell. Each cell is 0.6 by 1.25 times the font size, which is roughly the shape of a monospace character. For every cell inside the circle I work out where that point would sit on a sphere, and from there its latitude and longitude.</p>
@@ -68,7 +68,7 @@
 <p>Within 190 px of the cursor, characters get more opaque, switch to denser glyphs, and shift toward green on the Earth and copper on the Moon and stars. Nearby stars get pushed out a little. The glow follows an eased copy of the pointer position, so it lags a bit behind the mouse, and that lag is a big part of why it feels smooth.</p>
 <h2 id="what-went-wrong-along-the-way">What went wrong along the way</h2>
 <h3 id="too-faint">Too faint</h3>
-<p>The first version was so faint you could hardly see it. I had pushed every opacity down to protect the text, and the result looked like a smudge. Honestly it was too light and not flashy enough. I doubled the base opacity, gave the land a permanent green tint and made the glow a lot stronger. That created a new problem: the see-through panels on the home page now had characters running through their text. Those panels got a frosted background, so the sky still shows behind them but blurred.</p>
+<p>The first version was so faint you could hardly see it. I had pushed every opacity down to protect the text, and the result looked like a smudge somebody forgot to wipe off the screen. I doubled the base opacity, gave the land a permanent green tint and made the glow a lot stronger. That created a new problem: the see-through panels on the home page now had characters running through their text. Those panels got a frosted background, so the sky still shows behind them but blurred.</p>
 <h3 id="the-galaxy">The galaxy</h3>
 <p>The left side felt empty, so I tried a spiral galaxy there, with logarithmic arms, a bright core and some per-cell noise. The math was fine. It looked a little ugly. Flattened spiral arms on a character grid turn into horizontal streaks, and after a few rounds of tuning it still didn&#39;t read as a galaxy, so I threw it away.</p>
 <h3 id="the-moon">The Moon</h3>

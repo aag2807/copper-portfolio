@@ -13,31 +13,31 @@
       <span>3 MIN</span>
     </div>
     <h1 class="text-[clamp(36px,4.6vw,60px)] leading-[1.02] tracking-[-.032em] font-semibold max-w-[26ch]">Building c-copper: what a web framework in C teaches you</h1>
-    <p class="mt-6 font-serif text-[20px] leading-[1.55] text-muted max-w-[56ch]">Why I wrote the framework serving this page in C99 with no framework dependencies, the decisions that mattered, and what the numbers say.</p>
+    <p class="mt-6 font-serif text-[20px] leading-[1.55] text-muted max-w-[56ch]">The server behind this page is about 4,000 lines of C99 I wrote myself. Why I did it, which decisions held up, and how fast it turned out to be.</p>
   </header>
 
   <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_240px] gap-12 lg:gap-16 pt-12">
     <div class="prose-article">
-<p>The page you&#39;re reading was routed, rendered, and delivered by roughly 3,500 lines of C99 I wrote myself. No nginx in front doing the real work, no framework underneath, no framework dependencies (libcurl is linked only to send the contact form&#39;s email, zlib only to gzip responses) — <code>accept()</code> to template interpolation, every byte assembled by code in one repo.</p>
-<p>This is not because C is the right tool for a portfolio site. It&#39;s because after seven years of shipping on .NET and Angular — where the socket loop, the router, and the view engine are all somebody else&#39;s excellent work — I wanted to know exactly what lives under the abstractions I use every day. The honest way to find out is to build the whole lifecycle yourself and then run it in production.</p>
+<p>The page you&#39;re reading was routed, rendered and sent by about 4,000 lines of C99 that I wrote. Nothing sits in front of it doing the real work, and there&#39;s no framework underneath. The only libraries are libcurl, which sends the contact form&#39;s email, and zlib, which gzips responses. Everything from <code>accept()</code> to the last byte of HTML is code in one repo.</p>
+<p>C is the wrong tool for a portfolio site, and I knew that going in. I&#39;ve spent seven years shipping on .NET and Angular, where the socket loop, the router and the view engine are all somebody else&#39;s excellent work, and I wanted to see what actually lives under the abstractions I lean on every day. The only way I trust to find out is to build the whole request lifecycle myself and then keep it alive in production.</p>
 <h2 id="the-shape-of-the-thing">The shape of the thing</h2>
-<p>c-copper is a small MVC framework: a pthread-per-request socket loop, a linked-list middleware chain (logging → static files → rate limiting → CSRF → router), a route table with <code>{param}</code> binding matched via <code>strtok_r</code>, and a handlebars-style template engine with a two-pass layout render. Controllers are plain C functions behind an <code>ACTION</code> macro; views are HTML files with <code>&#123;&#123;key&#125;&#125;</code>, <code>&#123;&#123;{key&#125;&#125;}</code>, <code>#if</code>/<code>else</code>, <code>#each</code>, <code>&#64;layout</code> and <code>&#64;csrf</code>.</p>
-<p>The browser side is its own experiment: pages that need interactivity declare a Lua module, and a wasmoon-compiled Lua VM boots in the browser, fetches only that module, and drives the DOM through signals and hyperscript. No React, no virtual DOM — a Lua library of about 120 lines.</p>
-<h2 id="decisions-worth-defending">Decisions worth defending</h2>
-<p><strong>Thread-per-request over an event loop.</strong> Everyone knows the event loop scales better. But an event loop turns every handler into a state machine, and the entire point of this project was legibility — being able to hold the whole request lifecycle in one head. The measured ceiling (below) says the simple model is nowhere near being this site&#39;s bottleneck.</p>
-<p><strong>A template engine with six directives.</strong> Escaped and raw substitution, conditionals, loops, a layout marker and a CSRF token. No partials, no filters, no expression language. Every feature a template engine grows is a parser bug you haven&#39;t found yet; six directives were enough to build every page on this site.</p>
-<p><strong>Build-time everything.</strong> Tailwind compiles to a static ~34KB file at build time. These articles are markdown compiled to HTML at build time. The server&#39;s job stays brutally simple: match a route, fill a template, write bytes.</p>
+<p>c-copper is a small MVC framework: a pthread-per-request socket loop, a linked-list middleware chain (logging → static files → rate limiting → CSRF → router), a route table with <code>{param}</code> binding matched with <code>strtok_r</code>, and a handlebars-style template engine that renders the page and then its layout. Controllers are plain C functions behind an <code>ACTION</code> macro. Views are HTML files with <code>&#123;&#123;key&#125;&#125;</code>, <code>&#123;&#123;{key&#125;&#125;}</code>, <code>#if</code>/<code>else</code>, <code>#each</code>, <code>&#64;layout</code> and <code>&#64;csrf</code>.</p>
+<p>The browser side is its own experiment. A page that needs interactivity declares a module written in Lunar, my typed Lua, which compiles to plain Lua at build time. A wasmoon build of the Lua VM boots in the browser, fetches only that page&#39;s module, and drives the DOM through signals and hyperscript. There&#39;s no React and no virtual DOM, only about a hundred lines of reactive runtime.</p>
+<h2 id="decisions-i-d-make-again">Decisions I&#39;d make again</h2>
+<p><strong>Thread-per-request over an event loop.</strong> An event loop scales better, and I knew that too. It also turns every handler into a state machine, and the whole point of this project was being able to hold the full request lifecycle in my head at once. The numbers below show the simple model is nowhere near this site&#39;s bottleneck.</p>
+<p><strong>A template engine with six directives.</strong> Escaped and raw substitution, conditionals, loops, a layout marker and a CSRF token. No partials, filters or expression language. Every feature a template engine grows is a parser bug you haven&#39;t met yet, and six directives were enough to build every page here.</p>
+<p><strong>Build-time everything.</strong> Tailwind compiles to one static stylesheet (72 KB, 14 KB gzipped), and these articles are markdown turned into HTML before the server ever starts. That leaves the server a single job: match a route, fill a template, write bytes.</p>
 <h2 id="what-the-numbers-say">What the numbers say</h2>
-<p>Measured with <code>hey</code> at 50 concurrent connections on an Intel N100 under WSL2 — deliberately unimpressive hardware:</p>
+<p>I measured it with <code>hey</code> at 50 concurrent connections on an Intel N100 under WSL2, hardware I picked for being unimpressive:</p>
 <ul>
-<li>~1,900 requests/second for fully-rendered dynamic pages</li>
+<li>~1,900 requests/second for fully rendered dynamic pages</li>
 <li>~3,700 requests/second for static files</li>
 <li>p50 latency 23ms, p99 65ms under that load</li>
 </ul>
-<p>A thread-per-request C server on a four-core mini-PC chip comfortably outruns anything a portfolio will ever see. That&#39;s the quiet lesson: most of the scaling machinery we reach for by default is solving problems most systems don&#39;t have yet.</p>
-<h2 id="what-it-actually-taught-me">What it actually taught me</h2>
-<p>The framework took longer than using Next.js would have. Every hour of that gap was the point. Writing the HTTP parser makes you better at debugging anyone&#39;s HTTP stack. Writing the template engine makes you understand why injection vulnerabilities happen — the first version of my <code>&#123;&#123;key&#125;&#125;</code> didn&#39;t escape HTML. It does now, with <code>&#123;&#123;{key&#125;&#125;}</code> as the explicit raw form, and slugs are still matched against compile-time allowlists. Writing the thread dispatch makes connection-pool tuning in .NET feel less like folklore.</p>
-<p>The day job is .NET, Angular, and applied AI for banking — regulated systems where the framework choices are conservative and correct. c-copper is the proof that when those abstractions leak, I can find the leak.</p>
+<p>A thread-per-request C server on a four-core mini-PC chip outruns anything a portfolio will ever see, by a wide margin. Most of the scaling machinery we reach for by default solves problems most systems don&#39;t have yet.</p>
+<h2 id="what-building-it-taught-me">What building it taught me</h2>
+<p>It took far longer than Next.js would have, and the extra hours are where the learning happened. Writing an HTTP parser makes you better at debugging anyone&#39;s HTTP stack. Writing a template engine shows you exactly how injection bugs get in: the first version of my <code>&#123;&#123;key&#125;&#125;</code> didn&#39;t escape HTML. It does now, <code>&#123;&#123;{key&#125;&#125;}</code> is the explicit raw form, and slugs are still checked against allowlists compiled into the binary. Writing the thread dispatch made connection-pool tuning in .NET stop feeling like folklore.</p>
+<p>My day job is .NET, Angular and applied AI, in systems where conservative framework choices are usually the correct ones. When one of those abstractions leaks, c-copper is the reason I know where to start digging.</p>
 <p>Source is on <a href="https://github.com/aag2807/copper-portfolio">GitHub</a>, and the architecture diagrams are in <a href="/projects/c-copper">the c-copper case study</a>.</p>
 
       <div class="mt-12 pt-6 border-t border-rule flex flex-wrap gap-2.5 font-sans">
@@ -51,9 +51,9 @@
         <div class="label mb-3.5">CONTENTS</div>
         <div class="flex flex-col gap-2.5 text-[13.5px] leading-[1.45]">
           <a href="#the-shape-of-the-thing" class="hover:text-accent transition-colors">The shape of the thing</a>
-          <a href="#decisions-worth-defending" class="hover:text-accent transition-colors">Decisions worth defending</a>
+          <a href="#decisions-i-d-make-again" class="hover:text-accent transition-colors">Decisions I&#39;d make again</a>
           <a href="#what-the-numbers-say" class="hover:text-accent transition-colors">What the numbers say</a>
-          <a href="#what-it-actually-taught-me" class="hover:text-accent transition-colors">What it actually taught me</a>
+          <a href="#what-building-it-taught-me" class="hover:text-accent transition-colors">What building it taught me</a>
         </div>
       </nav>
       <div class="panel-plain p-5">

@@ -7,9 +7,9 @@ tag: engineering
 tags: canvas, javascript, rendering, c-copper
 ---
 
-> **Editor's note, December 2026.** The site's background is now water: a ripple simulation in WebGL, drawn in glyphs, that your pointer drags through like a stick. The Earth described here still turns on the [404 page](/this-page-does-not-exist), where it fits: you're lost in space. Everything below is still how it works.
+> **Editor's note, December 2026.** The site's background is now water: a ripple simulation in WebGL, drawn in glyphs, with koi swimming under the surface. The Earth described here still turns on the [404 page](/this-page-does-not-exist), which suits it, since you're lost in space by then anyway. Everything below is still how that page works.
 
-When this was written, there was an Earth turning slowly behind the text, made entirely of characters. There's a Moon on the left and a bunch of little star clusters. Move your mouse over them and they light up. Switch to dark mode and the night side of the planet gets city lights.
+When I wrote this, an Earth made entirely of characters turned slowly behind every page, with a Moon on the left and a scatter of little star clusters. They light up when your mouse passes over them, and in dark mode the night side of the planet fills with city lights.
 
 All of it is one canvas and one JavaScript file, no libraries. It's about 31 KB, or 11 KB gzipped. I want to write down how it works, because a few parts of it were harder than I expected and I learned something from each one.
 
@@ -88,7 +88,7 @@ Within 190 px of the cursor, characters get more opaque, switch to denser glyphs
 
 ### Too faint
 
-The first version was so faint you could hardly see it. I had pushed every opacity down to protect the text, and the result looked like a smudge. Honestly it was too light and not flashy enough. I doubled the base opacity, gave the land a permanent green tint and made the glow a lot stronger. That created a new problem: the see-through panels on the home page now had characters running through their text. Those panels got a frosted background, so the sky still shows behind them but blurred.
+The first version was so faint you could hardly see it. I had pushed every opacity down to protect the text, and the result looked like a smudge somebody forgot to wipe off the screen. I doubled the base opacity, gave the land a permanent green tint and made the glow a lot stronger. That created a new problem: the see-through panels on the home page now had characters running through their text. Those panels got a frosted background, so the sky still shows behind them but blurred.
 
 ### The galaxy
 
