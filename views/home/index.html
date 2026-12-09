@@ -167,6 +167,7 @@
               if (i >= items.length) return;
               var li = items[i++];
               li.classList.add("shown");
+              document.dispatchEvent(new CustomEvent("tracestep", { detail: li.dataset.k })); // the codex plate follows along
               timer = setTimeout(next, li.dataset.k === "hold" ? 1500 : li.dataset.k === "bad" ? 900 : 520);
             })();
           }
@@ -183,6 +184,12 @@
       </p>
     </div>
   </div>
+
+  <figure class="codex" data-codex role="img" aria-label="The agent loop drawn as a notebook plate: request, plan, tool call, schema check, guardrail, approval, result and eval around a circle, with the model and its tools as two meshed gears at the centre. A copper token walks the loop in step with the trace above.">
+    <div class="codex-canvas" data-codex-canvas></div>
+    <figcaption class="codex-cap">Drawn after Leonardo's notebooks. The token walks the same run as the trace.</figcaption>
+  </figure>
+  <script defer src="/static/js/codex.js"></script>
 </section>
 
 <!-- Experience -->

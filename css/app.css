@@ -1234,3 +1234,58 @@ input.rc-num { width: 11ch; }
   .js .sig .sig-ink { stroke-dashoffset: 0; transition: none; }
   .js .sig .sig-seal { opacity: .92; transform: rotate(-6deg); animation: none; }
 }
+
+/* The codex plate (public/js/codex.js): the agent loop as a notebook page.
+   Pen lines draw themselves in, group by group, then the gears turn. */
+.codex { margin: 56px 0 0; padding: 22px 24px 18px; border-top: 2px solid var(--color-ink); border-bottom: 1px solid var(--color-rule);
+  background: color-mix(in srgb, var(--color-paper) 94%, var(--color-copper)); }
+.codex-canvas { width: 100%; min-height: 200px; }
+.cx-svg { display: block; overflow: visible; }
+.cx-svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.cx-ink { stroke: var(--color-ink); stroke-width: 1.1; opacity: .78; }
+.cx-heavy { stroke-width: 1.7; }
+.cx-thin { stroke-width: .8; opacity: .6; }
+.cx-ghost { opacity: .22; }
+.cx-construct { stroke: var(--color-copper); stroke-width: .7; opacity: .5; }
+.cx-pin { fill: var(--color-copper); }
+.cx-title { font-family: var(--font-serif); font-style: italic; font-size: 17px; fill: var(--color-ink); }
+.cx-fig, .cx-cap { font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; fill: var(--color-muted); }
+.cx-label { font-family: var(--font-mono); font-size: 12px; letter-spacing: .04em; fill: var(--color-ink); transition: fill .3s; }
+.cx-num { font-family: var(--font-serif); font-style: italic; font-size: 12px; fill: var(--color-copper); }
+.cx-note { font-family: var(--font-serif); font-style: italic; font-size: 15px; fill: var(--color-muted); }
+.cx-note-sm { font-family: var(--font-serif); font-style: italic; font-size: 13px; fill: var(--color-muted); }
+.cx-dot { fill: var(--color-paper); transition: fill .3s; }
+.cx-node.on .cx-dot { fill: var(--color-copper); }
+.cx-node.on .cx-label { fill: var(--color-copper); }
+.cx-token { fill: var(--color-copper); }
+.cx-halo { fill: none; stroke: var(--color-copper); stroke-width: 1; opacity: .45; transform-box: fill-box; transform-origin: center; }
+.cx-halo.wait { animation: cx-wait 1s ease-in-out infinite; }
+@keyframes cx-wait { 50% { transform: scale(1.55); opacity: .1; } }
+.cx-mirror { transform: scaleX(-1); transition: transform .6s cubic-bezier(.3, .7, .2, 1); cursor: help; outline: none; }
+.cx-mirror:hover, .cx-mirror:focus { transform: scaleX(1); }
+.cx-mirror .cx-note { fill: var(--color-copper); }
+.codex-cap { margin-top: 10px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; color: var(--color-muted); }
+.cx-dash { stroke-dasharray: .015 .02 !important; }
+/* drawn in: construction first, then the loop, the stations, the gears, the notes */
+.js .codex .cx-svg path:not(.cx-dash) { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.js .codex .cx-svg text, .js .codex .cx-dash, .js .codex .cx-token, .js .codex .cx-halo, .js .codex .cx-pin { opacity: 0; }
+.js .codex.drawn .cx-svg path:not(.cx-dash) { stroke-dashoffset: 0; transition: stroke-dashoffset 1.4s cubic-bezier(.5, .1, .3, 1); }
+.js .codex.drawn .cx-svg text, .js .codex.drawn .cx-pin, .js .codex.drawn .cx-token { opacity: 1; transition: opacity .8s; }
+.js .codex.drawn .cx-halo { opacity: .45; transition: opacity .8s 2s; }
+.js .codex.drawn .cx-dash { opacity: .6; transition: opacity .8s 1.4s; }
+.js .codex.drawn .cx-loop path { transition-delay: .35s; transition-duration: 1.8s; }
+.js .codex.drawn .cx-node path { transition-delay: 1.2s; }
+.js .codex.drawn .cx-node text { transition-delay: 1.5s; }
+.js .codex.drawn .cx-gear path { transition-delay: 1.4s; }
+.js .codex.drawn .cx-anno path { transition-delay: 2s; }
+.js .codex.drawn .cx-anno text, .js .codex.drawn .cx-mirror text { transition-delay: 2.2s; }
+.js .codex.drawn .cx-token { transition-delay: 2.2s; }
+.codex.drawn .cx-gear-a { animation: cx-spin 26s linear 3s infinite; }
+.codex.drawn .cx-gear-b { animation: cx-spin 16.7s linear 3s infinite reverse; }
+@keyframes cx-spin { to { transform: rotate(360deg); } }
+.codex.still .cx-gear-a, .codex.still .cx-gear-b { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .js .codex .cx-svg path:not(.cx-dash) { stroke-dashoffset: 0; transition: none; }
+  .js .codex .cx-svg text, .js .codex .cx-token, .js .codex .cx-pin { opacity: 1; transition: none; }
+}
+@media (max-width: 640px) { .codex { padding: 18px 14px 14px; margin-top: 44px; } }
