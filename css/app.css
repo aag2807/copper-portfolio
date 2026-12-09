@@ -1209,3 +1209,28 @@ input.rc-num { width: 11ch; }
 .pg-sandbox > .pg-frame[hidden] { display: none; }
 .pg-sandbox > .pg-empty { padding: 18px 28px; max-width: none; }
 .pg-sandbox.pg-sandbox-empty { padding: 0; }
+
+/* Illuminated initial (public/js/illuminate.js): floats into the opening
+   paragraph; the real letter stays in the text for screen readers. */
+.ill { float: left; display: block; margin: 7px 18px 4px 0; shape-outside: margin-box; }
+.ill canvas { display: block; width: 100%; height: 100%; }
+.ill-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+/* Signature: one stroke of ink that writes itself in, then a copper seal
+   stamps beside it. Without JS (no .js class) it is simply shown. */
+.sig { display: block; width: auto; overflow: visible; }
+.sig-sm { display: inline-block; vertical-align: middle; margin: -6px 0; }
+.sig-ink { fill: none; stroke: var(--color-ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.sig-sm .sig-ink { stroke-width: 2.4; }
+.sig-seal rect { fill: var(--color-copper); }
+.sig-seal text { fill: var(--color-paper); font-family: var(--font-serif); font-size: 15px; letter-spacing: .02em; }
+.sig-seal { transform-box: fill-box; transform-origin: center; transform: rotate(-6deg); opacity: .92; }
+.js .sig .sig-ink { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.js .sig .sig-seal { opacity: 0; transform: rotate(-14deg) scale(1.5); }
+.js .sig.on .sig-ink { stroke-dashoffset: 0; transition: stroke-dashoffset 2.6s cubic-bezier(.55, .08, .35, 1); }
+.js .sig.on .sig-seal { animation: sig-stamp .32s 2.45s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+@keyframes sig-stamp { to { opacity: .92; transform: rotate(-6deg) scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .js .sig .sig-ink { stroke-dashoffset: 0; transition: none; }
+  .js .sig .sig-seal { opacity: .92; transform: rotate(-6deg); animation: none; }
+}

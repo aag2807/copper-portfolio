@@ -16,7 +16,9 @@
    a cursor that rests, scatter from a fast one, go for food), drawn in the
    same glyph grid as the water, bent by the waves above it, with a shadow
    on the floor and a wake pushed into the simulation. A click on open water
-   drops a pellet of food.
+   drops a pellet of food. Lily pads float on the surface above them, out in
+   the margins: the waves rock them, the water under them is still, so
+   ripples bend round them, and a click or a passing fish pushes them.
    window.currents.ripple(x, y, strength) drops a stone (the hero uses it). */
 (function () {
   "use strict";
@@ -44,7 +46,8 @@
   var KOI_MAX = 4, KSEG = 12; // fish at most; spine points sent to the GPU per fish
   var KOI_CHAIN = 18;         // spine points simulated per fish
   var KOI_A_DAY = 0.7, KOI_A_NIGHT = 0.85; // alpha ceiling of a fish glyph
-  var FOOD_MAX = 6, FOOD_LIFE = 9; // pellets at once; seconds before one sinks away
+  var FOOD_MAX = 6, FOOD_LIFE = 9;
+  var PAD_MAX = 6, PAD_PARALLAX = 0.5; // lily pads at most; they ride the surface, nearer than the floor // pellets at once; seconds before one sinks away
   var GLYPHS = " .·:-=+*#%@|/\\~o°"; // 0 blank, 1-10 intensity ramp, 11 | 12 / 13 \ 14 ~, 15 o (eye), 16 ° (food)
 
   var root = document.documentElement;
@@ -67,6 +70,7 @@
   var kAux = new Float32Array(KOI_MAX * 4), kEye = new Float32Array(KOI_MAX * 4);
   var kWake = new Float32Array(KOI_MAX * 4), kWakeF = new Float32Array(4), kWakeR = new Float32Array(4);
   var foodU = new Float32Array(FOOD_MAX * 4), ZERO4 = new Float32Array(4);
+  var pads = [], padU = new Float32Array(PAD_MAX * 4), padU2 = new Float32Array(PAD_MAX * 4), padA = 0.6, padTint = [63, 107, 82], padSoft = 1;
 
   function fail() {
     running = false;
@@ -93,6 +97,10 @@
     var to = night ? [238, 128, 78] : [190, 74, 38], km = night ? 0.45 : 0.4;
     koiTint = copper.map(function (v, i) { return Math.round(v + (to[i] - v) * km); });
     koiA = (night ? KOI_A_NIGHT : KOI_A_DAY) * (dim ? 0.65 : 1);
+    padA = (night ? 0.9 : 0.85) * (dim ? 0.6 : 1);
+    // the leaves: the moss, a little deeper and greener
+    var lt = night ? [96, 186, 120] : [38, 112, 64];
+    padTint = moss.map(function (v, i) { return Math.round(v + (lt[i] - v) * 0.55); });
   }
 
   /* ---- glyph atlas: one row of glyphs, each exactly one cell ------------- */
@@ -118,7 +126,7 @@
     "precision highp float;",
     "uniform sampler2D uState; uniform vec2 uSize; uniform float uPx, uDamp;",
     "uniform vec4 uStick; uniform vec2 uStickF; uniform vec4 uDrop[" + DROPS + "]; uniform vec4 uIsland[" + ISLANDS + "];",
-    "uniform vec4 uKW[" + KOI_MAX + "]; uniform vec4 uKWF, uKWR;",
+    "uniform vec4 uKW[" + KOI_MAX + "]; uniform vec4 uKWF, uKWR; uniform vec4 uPad[" + PAD_MAX + "];",
     "out vec4 o;",
     "float at(ivec2 c){ return texelFetch(uState, clamp(c, ivec2(0), ivec2(uSize) - 1), 0).r; }",
     "float seg(vec2 p, vec2 a, vec2 b){ vec2 ab = b - a; float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0); return length(p - a - ab * t); }",
@@ -145,6 +153,8 @@
     "    vec4 b = uIsland[i]; if (b.z <= b.x) continue;",
     "    if (p.x > b.x && p.x < b.z && p.y > b.y && p.y < b.w) { o = vec4(0.0, 0.0, 0.0, 1.0); return; }",
     "  }",
+    // a lily pad lies flat on the water and stills it: ripples bend round it
+    "  for (int i = 0; i < " + PAD_MAX + "; i++) { vec4 q = uPad[i]; if (q.z > 0.0 && length(p - q.xy) < q.z * 0.85) h *= 0.9; }",
     "  o = vec4(clamp(h, -4.0, 4.0), s.r, 0.0, 1.0);",
     "}"
   ].join("\n");
@@ -157,7 +167,7 @@
     "uniform float uTime, uScroll, uCalm, uWater, uPx, uCaustic, uRefract;",
     "uniform sampler2D uSim; uniform vec2 uSimSize;",
     "uniform vec2 uKS[" + KOI_MAX * KSEG + "]; uniform vec4 uKI[" + KOI_MAX + "], uKB[" + KOI_MAX + "], uKF[" + KOI_MAX + "], uKA[" + KOI_MAX + "], uKE[" + KOI_MAX + "];",
-    "uniform int uKN; uniform vec4 uFood[" + FOOD_MAX + "];",
+    "uniform int uKN; uniform vec4 uFood[" + FOOD_MAX + "]; uniform vec4 uPad[" + PAD_MAX + "], uPad2[" + PAD_MAX + "];",
     "out vec4 o;",
     "float hash2(vec2 v){ return fract(sin(dot(v, vec2(12.9898, 78.233))) * 43758.5453); }",
     "float vn(vec2 x){ vec2 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);",
@@ -302,6 +312,32 @@
     "    float calmK = mix(min(1.0, uCalm + 0.25), 1.0, smoothstep(0.32, 0.86, cx));",
     "    o = vec4((kg + 32.0) / 255.0, clamp(kI * calmK * (0.82 + 0.35 * floorLit), 0.0, 1.0), kPatch, 0.0);",
     "  }",
+    // lily pads on the surface, over the fish: a disc with a notch cut to the
+    // centre, veins from the middle, a band of clear water round the rim; the
+    // waves rock them. b picks the colour: 0 leaf, .5 petal, 1 stamen
+    "  for (int i = 0; i < " + PAD_MAX + "; i++) {",
+    "    vec4 pd = uPad[i]; if (pd.z <= 0.0) continue;",
+    "    vec2 q = p + nrm.xy * 7.0 - pd.xy; float d = length(q);",
+    "    if (d > pd.z + 8.0) continue;",
+    "    vec4 p2 = uPad2[i];",
+    "    float a = mod(atan(q.y, q.x) - pd.w + 3.14159265, 6.2831853) - 3.14159265;",
+    "    if (abs(a) < p2.x && d > pd.z * 0.08) continue;",           // the notch: open water
+    "    if (d > pd.z) { if (spec < 0.45) o = vec4(0.0); continue; }",   // clear water round the rim
+    "    vec2 rd = q / max(d, 1e-3); float gg, b = 0.0, I = 0.5;",
+    "    if (d > pd.z - 4.5) { gg = stroke(vec2(-rd.y, rd.x)); I = 1.0; }",
+    "    else {",
+    "      float va = mod(a + 0.3927, 0.7854) - 0.3927;",
+    "      if (abs(va) * d < 2.4 && d > 5.0) { gg = stroke(rd); I = 0.55; }",
+    "      else { gg = hash2(floor(cell * 0.5) + pd.xy) > 0.4 ? 5.0 : 6.0; I = 0.78; }",
+    "    }",
+    "    if (p2.y > 0.5) {",
+    "      float rl = pd.z * 0.66, pa = atan(q.y, q.x) + p2.w * 0.3;",
+    "      float petal = rl * (0.48 + 0.52 * abs(cos(pa * 3.0)));",
+    "      if (d < rl * 0.24) { gg = d < rl * 0.11 ? 10.0 : 7.0; b = 1.0; I = 1.0; }",
+    "      else if (d < petal) { gg = d > petal - 4.0 ? stroke(vec2(-rd.y, rd.x)) : stroke(rd); b = 0.5; I = 0.9; }",
+    "    }",
+    "    o = vec4((gg + 64.0) / 255.0, I * p2.z, b, 0.0);",
+    "  }",
     // food floats on the surface, over everything
     "  for (int i = 0; i < " + FOOD_MAX + "; i++) {",
     "    vec4 fd = uFood[i]; if (fd.w <= 0.0) continue;",
@@ -316,17 +352,19 @@
     "precision highp float;",
     "uniform sampler2D uField, uAtlas;",
     "uniform vec2 uCellPx; uniform float uRows, uAlpha, uNight;",
-    "uniform vec3 uInk, uCopper, uMoss, uKoi; uniform float uH, uKoiA;",
+    "uniform vec3 uInk, uCopper, uMoss, uKoi; uniform float uH, uKoiA, uPadA; uniform vec3 uPadC;",
     "out vec4 o;",
     "void main(){",
     "  vec2 px = vec2(gl_FragCoord.x, uH - gl_FragCoord.y);",
     "  vec2 cell = floor(px / uCellPx);",
     "  vec4 f = texelFetch(uField, ivec2(cell.x, uRows - 1.0 - cell.y), 0);",
     "  float g = floor(f.r * 255.0 + 0.5);",
-    "  bool fish = g > 31.5; if (fish) g -= 32.0;",
+    "  bool pad = g > 63.5; if (pad) g -= 64.0;",
+    "  bool fish = !pad && g > 31.5; if (fish) g -= 32.0;",
     "  if (g < 0.5 || f.g < 0.01) { o = vec4(0.0); return; }",
     "  vec2 inCell = px - cell * uCellPx;",
     "  float a = texelFetch(uAtlas, ivec2(int(g) * int(uCellPx.x) + int(inCell.x), int(inCell.y)), 0).a;",
+    "  if (pad) { float K = min(a * f.g * uPadA, 0.92); o = vec4((f.b > 0.75 ? uKoi : f.b > 0.25 ? uInk : uPadC) * K, K); return; }",
     "  if (fish) { float K = min(a * f.g * uKoiA * mix(0.8, 1.0, f.b), 0.92); o = vec4(mix(uInk, uKoi, f.b) * K, K); return; }",
     "  vec3 c = mix(mix(uInk, uMoss, f.a * 0.75), uCopper, clamp(f.b * 1.2, 0.0, 1.0));",
     "  float A = a * f.g * uAlpha * (1.0 + f.b * (uNight > 0.5 ? 0.5 : 1.4) + f.a * 0.35);",
@@ -355,12 +393,12 @@
   function setupGL() {
     gl = canvas.getContext("webgl2", { premultipliedAlpha: true, alpha: true, antialias: false, powerPreference: "low-power" });
     if (!gl) return false;
-    progField = program(FS_FIELD, ["uGrid", "uCell", "uView", "uTime", "uScroll", "uCalm", "uWater", "uPx", "uCaustic", "uRefract", "uSim", "uSimSize", "uKS", "uKI", "uKB", "uKF", "uKA", "uKE", "uKN", "uFood"]);
+    progField = program(FS_FIELD, ["uGrid", "uCell", "uView", "uTime", "uScroll", "uCalm", "uWater", "uPx", "uCaustic", "uRefract", "uSim", "uSimSize", "uKS", "uKI", "uKB", "uKF", "uKA", "uKE", "uKN", "uFood", "uPad", "uPad2"]);
     // the water needs float render targets; without them, caustics only
     water = !!(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
-    if (water) progSim = program(FS_SIM, ["uState", "uSize", "uPx", "uDamp", "uStick", "uStickF", "uDrop", "uIsland", "uKW", "uKWF", "uKWR"]);
+    if (water) progSim = program(FS_SIM, ["uState", "uSize", "uPx", "uDamp", "uStick", "uStickF", "uDrop", "uIsland", "uKW", "uKWF", "uKWR", "uPad"]);
     for (var k = 0; k < 2; k++) { simTex[k] = gl.createTexture(); simFbo[k] = gl.createFramebuffer(); }
-    progBlit = program(FS_BLIT, ["uField", "uAtlas", "uCellPx", "uRows", "uAlpha", "uNight", "uInk", "uCopper", "uMoss", "uH", "uKoi", "uKoiA"]);
+    progBlit = program(FS_BLIT, ["uField", "uAtlas", "uCellPx", "uRows", "uAlpha", "uNight", "uInk", "uCopper", "uMoss", "uH", "uKoi", "uKoiA", "uPadA", "uPadC"]);
     vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
     var buf = gl.createBuffer();
@@ -427,6 +465,7 @@
     } else {
       V.atlas = atlas;
     }
+    if (gl && pads.length !== (W < 768 ? 3 : W < 1200 ? 4 : 6)) spawnPads();
     if (gl && koi.length !== (W < 768 ? 2 : 3)) spawnKoi();
     else if (gl) { for (var ki = 0; ki < koi.length; ki++) { koi[ki].x = Math.min(Math.max(koi[ki].x, 0), W); koi[ki].y = Math.min(Math.max(koi[ki].y, 0), H); } packKoi(); }
     render(true);
@@ -456,6 +495,7 @@
     gl.uniform4fv(P.uKW, kWake);
     gl.uniform4fv(P.uKWF, first ? kWakeF : ZERO4);
     gl.uniform4fv(P.uKWR, kWakeR);
+    gl.uniform4fv(P.uPad, padU);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     simCur = nxt;
   }
@@ -490,6 +530,7 @@
     gl.uniform4fv(P.uKA, kAux); gl.uniform4fv(P.uKE, kEye);
     gl.uniform1i(P.uKN, koi.length);
     gl.uniform4fv(P.uFood, foodU);
+    gl.uniform4fv(P.uPad, padU); gl.uniform4fv(P.uPad2, padU2);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     // pass 2
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -510,6 +551,8 @@
     gl.uniform3f(B.uMoss, moss[0] / 255, moss[1] / 255, moss[2] / 255);
     gl.uniform3f(B.uKoi, koiTint[0] / 255, koiTint[1] / 255, koiTint[2] / 255);
     gl.uniform1f(B.uKoiA, koiA);
+    gl.uniform1f(B.uPadA, padA);
+    gl.uniform3f(B.uPadC, padTint[0] / 255, padTint[1] / 255, padTint[2] / 255);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
@@ -703,6 +746,63 @@
     }
   }
 
+  /* ---- lily pads ---------------------------------------------------------- */
+  function spawnPads() {
+    var n = W < 768 ? 3 : W < 1200 ? 4 : 6;
+    // the page column is 1280 wide with 32px of padding: the pads stay in
+    // what is left either side of it, sized to fit; on a narrow screen there
+    // is no margin, so they are small and go anywhere
+    var margin = Math.max(0, (W - 1280) / 2) + (W >= 640 ? 32 : 20), wide = margin > 70;
+    pads = []; padSoft = wide ? 1 : 0.55; // with no margin they drift over text: keep them faint
+    for (var i = 0; i < n; i++) {
+      var right = i % 2 === 1;
+      var hx = wide ? (right ? W - margin / 2 : margin / 2) + (Math.random() - 0.5) * margin * 0.15 : W * (0.1 + Math.random() * 0.8);
+      var r = wide ? Math.min(28 + Math.random() * 22, margin * 0.44) : W < 768 ? 15 + Math.random() * 9 : 20 + Math.random() * 10;
+      pads.push({ x: hx, y: H * ((i + 0.5) / n) + (Math.random() - 0.5) * 60, hx: hx, r: r, rot: Math.random() * 6.3,
+        spin: (Math.random() - 0.5) * 0.06, notch: 0.26 + Math.random() * 0.14, vx: 0, vy: 0, seed: Math.random() * 50,
+        lotus: (i === 0 && n > 3) || (i === 3 && n > 5) ? 1 : 0, fade: reduce ? 1 : 0 });
+    }
+    packPads();
+  }
+  function stepPads(dt) {
+    for (var i = 0; i < pads.length; i++) {
+      var q = pads[i];
+      // a slow drift, and a pull back toward its own stretch of margin
+      q.vx += (Math.sin(clock * 0.11 + q.seed) * 1.6 + (q.hx - q.x) * 0.05) * dt;
+      q.vy += Math.cos(clock * 0.09 + q.seed * 1.7) * 1.8 * dt;
+      // a fast cursor through the water shoves it
+      if (canHover && m.on > 0.5 && pSpeed > 250) {
+        var ex = q.x - m.x, ey = q.y - m.y, ed = Math.hypot(ex, ey);
+        if (ed < q.r + 50 && ed > 1) { var k = Math.min(1, pSpeed / 2000) * 30 * dt; q.vx += ex / ed * k * 4; q.vy += ey / ed * k * 4; }
+      }
+      // a fish passing underneath bumps it
+      for (var j = 0; j < koi.length; j++) {
+        var f = koi[j], fx = q.x - f.x, fy = q.y - f.y, fd = Math.hypot(fx, fy);
+        if (fd < q.r && fd > 1) { q.vx += Math.cos(f.a) * f.v * 0.02 * dt * 6; q.vy += Math.sin(f.a) * f.v * 0.02 * dt * 6; q.spin += (Math.random() - 0.5) * 0.02 * dt; }
+      }
+      var damp = Math.exp(-dt * 0.9);
+      q.vx *= damp; q.vy *= damp; q.spin *= Math.exp(-dt * 0.05);
+      q.x += q.vx * dt; q.y += q.vy * dt; q.rot += (q.spin + q.vx * 0.004) * dt;
+      // off the top or bottom: it drifts back in from the other side
+      if (q.y < -q.r - 30) q.y = H + q.r + 20; else if (q.y > H + q.r + 30) q.y = -q.r - 20;
+      if (q.fade < 1) q.fade = Math.min(1, q.fade + dt / 2);
+    }
+  }
+  function packPads() {
+    padU.fill(0); padU2.fill(0);
+    for (var i = 0; i < pads.length && i < PAD_MAX; i++) {
+      var q = pads[i];
+      padU[i * 4] = q.x; padU[i * 4 + 1] = q.y; padU[i * 4 + 2] = q.r; padU[i * 4 + 3] = q.rot;
+      padU2[i * 4] = q.notch; padU2[i * 4 + 1] = q.lotus; padU2[i * 4 + 2] = q.fade * padSoft; padU2[i * 4 + 3] = clock;
+    }
+  }
+  function pushPads(x, y, strength) {
+    for (var i = 0; i < pads.length; i++) {
+      var q = pads[i], ex = q.x - x, ey = q.y - y, ed = Math.hypot(ex, ey);
+      if (ed < 220 && ed > 1) { var k = strength * 70 * (1 - ed / 220); q.vx += ex / ed * k; q.vy += ey / ed * k; q.spin += (Math.random() - 0.5) * strength * 0.4; }
+    }
+  }
+
   function scareKoi(x, y, r) {
     for (var i = 0; i < koi.length; i++) {
       var f = koi[i];
@@ -770,6 +870,8 @@
     {
       stepKoi(dt, false);
       packKoi();
+      stepPads(dt);
+      packPads();
       for (var kq = 0; kq < 4; kq++) kWakeF[kq] *= Math.max(1, steps); // the wake goes in on the first step only
     }
     try { render(false, steps); } catch (e) { if (window.console) console.warn("currents:", e); fail(); return; }
@@ -809,6 +911,7 @@
     if (reduce || !gl) return;
     var y = scrollY;
     shiftKoi(-(y - lastScrollY) * SCROLL_PARALLAX); // the fish are down on the floor with the light
+    for (var pi = 0; pi < pads.length; pi++) pads[pi].y -= (y - lastScrollY) * PAD_PARALLAX; // the pads ride the surface, nearer
     scrollVel += y - lastScrollY;
     lastScrollY = y;
     scroll = y;
@@ -824,6 +927,7 @@
     if (!gl || !water || reduce) return;
     var j = (nDrops < DROPS ? nDrops++ : DROPS - 1) * 4;
     drops[j] = x; drops[j + 1] = y; drops[j + 2] = radius || 12; drops[j + 3] = strength;
+    pushPads(x, y, strength * 0.6); // the ring of waves nudges the pads
   }
   function ripple(x, y, strength) {
     var s = strength == null ? 1 : strength;

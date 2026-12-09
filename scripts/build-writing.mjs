@@ -232,6 +232,7 @@ ${tagsHtml}
     </aside>
   </div>
 </article>
+<script defer src="/static/js/illuminate.js"></script>
 
 <nav aria-label="More posts" class="rule-grid grid-cols-1${prev || next ? " md:grid-cols-2" : ""} my-16">
 ${prev || next ? navCell(prev, "prev") + "\n" + navCell(next, "next") : navCell(null, "prev")}
