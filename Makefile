@@ -110,4 +110,9 @@ rollback:
 	  --to-revisions=$$(gcloud run revisions list --service=$(SERVICE) --region=$(REGION) \
 	    --format='value(name)' --limit=2 | tail -n1)=100
 
-.PHONY: all clean run test docker-build docker-push deploy rollback
+.PHONY: all clean run test docker-build docker-push deploy rollback cv
+
+# Print the résumé (cv/resume.html) to public/cv/alvaro-guzman-cv.pdf
+cv:
+	docker run --rm -u $$(id -u):$$(id -g) -e HOME=/tmp -v "$$PWD":/w -w /w mcr.microsoft.com/playwright:v1.65.2-noble \
+	  sh -c 'npm i -s --no-save --prefix /tmp/pw playwright-core@1.65.2 >/dev/null && PW_PREFIX=/tmp/pw node scripts/build-cv.mjs'

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<!-- Source of public/cv/alvaro-guzman-cv.pdf. Edit here, then run `make cv`
+     to print it (headless Chromium, A4) over the PDF. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alvaro Guzman — Curriculum Vitae</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@400&display=block" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink: #1c1b1a; --rust: #a5391c; --muted: #8b8680; --rule: #d9d3cc; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #f7f3ee; }
+  body { width: 210mm; color: var(--ink);
+    font: 400 9.6pt/1.5 "Instrument Sans", Helvetica, Arial, sans-serif; }
+  /* padding repeats at the top and bottom of every printed page */
+  main { padding: 7mm 5mm 6mm; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+  h1 { font: 400 34pt/1 "Cormorant Garamond", Georgia, serif; letter-spacing: -.01em; }
+  h1 em { color: var(--rust); }
+  .role { margin-top: 8pt; font: 400 8.2pt/1 "JetBrains Mono", monospace; letter-spacing: .14em; color: #4a4744; }
+  .contact { margin-top: 10pt; font: 400 7.6pt/1.75 "JetBrains Mono", monospace; color: #3d3a37; }
+  .contact a { color: inherit; text-decoration: none; }
+  .contact .move { color: var(--rust); }
+  .masthead { padding-bottom: 8pt; border-bottom: 1.2pt solid var(--ink); }
+
+  .summary { margin-top: 9pt; max-width: 68%; font: 400 10.2pt/1.42 "Newsreader", Georgia, serif; }
+  .summary::first-letter { font-size: 13pt; }
+
+  h2 { display: flex; align-items: center; gap: 7pt; margin-top: 11pt; padding-bottom: 6pt; border-bottom: 1pt solid var(--rule);
+    font: 400 7.8pt/1 "JetBrains Mono", monospace; letter-spacing: .2em; color: var(--rust); break-after: avoid; }
+  h2::before { content: ""; width: 5.5pt; height: 5.5pt; background: var(--rust); transform: rotate(45deg); }
+
+  .stack { margin-top: 10pt; }
+  .stack dt { margin-top: 7pt; font: 400 7.3pt/1 "JetBrains Mono", monospace; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+  .stack dd { margin-top: 3pt; }
+  .dots > span + span::before { content: "·"; margin: 0 5pt; color: var(--muted); }
+
+  .job { margin-top: 8pt; break-inside: avoid; }
+  .job h3, .proj h3 { font: 500 11.2pt/1.2 "Newsreader", Georgia, serif; }
+  .job h3 .at { font-style: italic; font-weight: 400; color: var(--muted); }
+  .job h3 em { font-weight: 400; color: var(--rust); }
+  .when { margin-top: 5pt; font: 400 7.3pt/1.65 "JetBrains Mono", monospace; letter-spacing: .04em; color: var(--muted); }
+  .where { font: 400 7.3pt/1.65 "JetBrains Mono", monospace; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+  ul { margin-top: 5pt; list-style: none; }
+  li { position: relative; padding-left: 12pt; margin-top: 2pt; font-size: 9.6pt; line-height: 1.45; }
+  li::before { content: "▸"; position: absolute; left: 0; top: 0; color: var(--rust); font-size: 8pt; line-height: 1.85; }
+  li b { font-weight: 600; }
+
+  .proj { margin-top: 7pt; break-inside: avoid; }
+  .proj .where { margin-top: 4pt; }
+  .proj p { margin-top: 5pt; font-size: 9pt; line-height: 1.5; }
+
+  .certs { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18pt; margin-top: 6pt; break-inside: avoid; }
+  .cert { display: flex; justify-content: space-between; align-items: baseline; padding: 6pt 0 5pt; border-bottom: 1pt dashed var(--rule); font-size: 9.2pt; }
+  .cert span { font: 400 7.3pt/1 "JetBrains Mono", monospace; color: var(--muted); }
+
+  .langs { display: flex; gap: 22pt; margin-top: 10pt; break-inside: avoid; }
+  .langs b { font: italic 500 10.4pt/1 "Newsreader", Georgia, serif; }
+  .langs span { margin-left: 7pt; font: 400 7.6pt/1 "JetBrains Mono", monospace; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header class="masthead">
+    <h1>Alvaro <em>Guzman</em></h1>
+    <div class="role">FULL-STACK ENGINEER — ANGULAR · .NET CORE · NODE.JS · AI/LLM</div>
+    <div class="contact">
+      <div>Punta Cana, Dominican Republic</div>
+      <div class="move">→ relocating to Montevideo, UY</div>
+      <div><a href="mailto:aagn2807@gmail.com">aagn2807@gmail.com</a></div>
+      <div><a href="https://linkedin.com/in/alvaro-guzman">linkedin.com/in/alvaro-guzman</a></div>
+    </div>
+  </header>
+
+  <p class="summary">Full-Stack Engineer with 7+ years building enterprise applications across Angular, .NET Core, and Node.js. Proven track record integrating 60+ payment APIs, optimizing e-commerce platforms (15% conversion lift), and leading multi-country application development. Experienced building internal developer tools with RAG pipelines and AI agents for autonomous and supervised development. Seeking senior-level opportunities in Uruguay and across LATAM.</p>
+
+  <h2>TECHNICAL STACK</h2>
+  <dl class="stack">
+    <dt>Languages</dt><dd class="dots"><span>TypeScript</span><span>JavaScript</span><span>Python</span><span>C#</span><span>SQL</span></dd>
+    <dt>Frontend</dt><dd class="dots"><span>Angular</span><span>Ionic</span><span>Vue.js</span><span>React</span><span>HTMX</span></dd>
+    <dt>Backend</dt><dd class="dots"><span>.NET Core</span><span>Node.js</span><span>REST APIs</span><span>SignalR</span><span>WebSockets</span></dd>
+    <dt>Databases</dt><dd class="dots"><span>SQL Server</span><span>MySQL</span><span>MongoDB</span></dd>
+    <dt>Cloud &amp; DevOps</dt><dd class="dots"><span>Azure</span><span>Git</span><span>CI/CD</span><span>Docker</span></dd>
+    <dt>AI / ML</dt><dd class="dots"><span>LangChain</span><span>MCP (Model Context Protocol)</span><span>RAG Pipelines</span><span>AI Agents</span><span>Vector Databases</span></dd>
+    <dt>Architecture</dt><dd class="dots"><span>Microservices</span><span>SaaS Architecture</span><span>System Design</span><span>Internal Dev Tooling</span><span>Agile / Scrum</span></dd>
+  </dl>
+
+  <h2>EXPERIENCE</h2>
+  <section class="job">
+    <h3>Software Developer <span class="at">at</span> <em>Clarika Software + Innovation</em></h3>
+    <div class="when">Aug 2024 — Present</div>
+    <div class="where">Remote · Full-time</div>
+    <ul>
+      <li>Build and maintain enterprise applications using .NET and modern frontend frameworks; contribute to software design and architecture decisions across distributed teams.</li>
+      <li>Design and develop internal developer tools implementing <b>RAG pipelines and AI agents</b> for autonomous and supervised development workflows.</li>
+      <li>Leverage internal backend libraries to create intelligent tooling that accelerates development cycles.</li>
+    </ul>
+  </section>
+  <section class="job">
+    <h3>Full-Stack Developer <span class="at">at</span> <em>InsolTech</em></h3>
+    <div class="when">2024 — 2026</div>
+    <div class="where">Remote · Part-time contractor</div>
+    <ul>
+      <li>Build and maintain international banking applications and B2B migration projects using Angular and .NET.</li>
+      <li>Optimize JavaScript and C# codebases for performance across enterprise systems.</li>
+    </ul>
+  </section>
+  <section class="job">
+    <h3>Full-Stack Developer <span class="at">at</span> <em>Wepsys</em></h3>
+    <div class="when">Dec 2021 — Dec 2024</div>
+    <div class="where">Santo Domingo, DR · Full-time contractor</div>
+    <ul>
+      <li>Led development and scaling of <b>2RConnect</b>, a multi-country enterprise application serving users across several international markets.</li>
+      <li>Architected high-performance web applications using Angular and .NET.</li>
+      <li>Collaborated with cross-functional teams across multiple countries on system design and delivery.</li>
+      <li>Drove performance optimization and code quality improvements across the codebase.</li>
+    </ul>
+  </section>
+  <section class="job">
+    <h3>Full-Stack Developer <span class="at">at</span> <em>ATL Software</em></h3>
+    <div class="when">Jun 2022 — Aug 2024</div>
+    <div class="where">Santo Domingo, DR · Full-time</div>
+    <ul>
+      <li>Integrated, maintained, and scaled <b>60+ third-party payment APIs</b> — managing checkout flows, transaction processing, and fraud handling.</li>
+      <li>Developed and scaled an Ionic Angular mobile commerce application.</li>
+      <li>Optimized the e-commerce platform, contributing to a <b>15% increase in conversion rates</b>.</li>
+      <li>Collaborated on system architecture and cross-functional initiatives.</li>
+    </ul>
+  </section>
+  <section class="job">
+    <h3>Frontend Developer <span class="at">at</span> <em>Centros Tecnológicos Comunitarios</em></h3>
+    <div class="when">Apr 2021 — Dec 2021</div>
+    <div class="where">Santo Domingo, DR · Hybrid</div>
+    <ul>
+      <li>Published an Ionic Angular mobile application enabling nationwide radio station accessibility across the Dominican Republic.</li>
+      <li>Modernized legacy APIs from Loopback/PHP to <b>.NET 5</b>, improving reliability and maintainability.</li>
+      <li>Scaled an internal application for better performance and usability across departments.</li>
+    </ul>
+  </section>
+  <section class="job">
+    <h3>Freelance Full-Stack Developer <span class="at">·</span> <em>Self-Employed</em></h3>
+    <div class="when">Nov 2019 — 2025</div>
+    <div class="where">Remote</div>
+    <ul>
+      <li>End-to-end solutions across web, desktop, and mobile — owning the full project lifecycle from architecture to deployment.</li>
+      <li>Stack varies per project: Python, TypeScript, Angular, .NET, React, React Native.</li>
+    </ul>
+  </section>
+
+  <h2>SELECTED PROJECTS</h2>
+  <section class="proj">
+    <h3>2RConnect — Enterprise Platform</h3>
+    <div class="where">Wepsys · Angular + .NET</div>
+    <p>Multi-country enterprise application serving users across several international markets. Coordinated distributed cross-functional teams and drove architecture decisions.</p>
+  </section>
+  <section class="proj">
+    <h3>60+ Payment API Integration System</h3>
+    <div class="where">ATL Software · Angular + .NET + Ionic</div>
+    <p>Architected and maintained integrations across 60+ payment providers. Handled checkout flows, transaction processing, and fraud prevention. Contributed to a 15% conversion rate improvement.</p>
+  </section>
+  <section class="proj">
+    <h3>Nationwide Radio Accessibility App</h3>
+    <div class="where">Centros Tecnológicos Comunitarios · Ionic Angular</div>
+    <p>Built and published a mobile application enabling radio station access across the entire Dominican Republic.</p>
+  </section>
+
+  <h2>CERTIFICATIONS</h2>
+  <div class="certs">
+    <div class="cert">MCP Crash Course — Model Context Protocol <span>Apr 2025</span></div>
+    <div class="cert">SignalR — The Complete Guide <span>Aug 2024</span></div>
+    <div class="cert">+ 11 additional certifications <span>2020 — 2025</span></div>
+  </div>
+
+  <h2>LANGUAGES</h2>
+  <div class="langs">
+    <div><b>Spanish</b><span>Native</span></div>
+    <div><b>English</b><span>Fluent · Professional</span></div>
+  </div>
+</main>
+</body>
+</html>
