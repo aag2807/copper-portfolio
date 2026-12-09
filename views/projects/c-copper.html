@@ -8,17 +8,17 @@
     </div>
     <p class="lede-muted">
       The page you're reading was routed, rendered, and sent by ~3,500 lines of C99 with zero framework dependencies; libcurl handles outbound email and zlib compresses responses.
-      Not because C is the right tool for a portfolio — because owning every layer from <code class="ic">accept()</code>
+      C is an odd choice for a portfolio. I made it because owning every layer from <code class="ic">accept()</code>
       to template interpolation is the most honest way to show what "full stack" means.
     </p>
   </div>
-  <div class="rule-grid grid-cols-2 md:grid-cols-[repeat(auto-fit,minmax(160px,1fr))] mt-11">
-    <div class="p-5"><div class="label mb-2.5">ROLE</div><div class="text-[15px] leading-[1.45] font-medium">Author — every layer</div></div>
-    <div class="p-5"><div class="label mb-2.5">STACK</div><div class="text-[15px] leading-[1.45] font-medium">C99, pthreads, Lua → WASM</div></div>
-    <div class="p-5"><div class="label mb-2.5">PERIOD</div><div class="text-[15px] leading-[1.45] font-medium">2026 — present</div></div>
+  <div class="rule-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 mt-11">
+    <div class="p-5"><div class="label mb-2.5">ROLE</div><div class="text-[15px] leading-[1.45] font-medium">Author of every layer</div></div>
+    <div class="p-5"><div class="label mb-2.5">STACK</div><div class="text-[15px] leading-[1.45] font-medium">C99, pthreads, Lunar → Lua → WASM</div></div>
+    <div class="p-5"><div class="label mb-2.5">PERIOD</div><div class="text-[15px] leading-[1.45] font-medium">2026 to present</div></div>
     <div class="p-5"><div class="label mb-2.5">DEPLOY</div><div class="text-[15px] leading-[1.45] font-medium">Cloud Run, multi-stage Docker</div></div>
-    <div class="p-5"><div class="label mb-2.5">STATUS</div><div class="text-[15px] leading-[1.45] font-medium text-accent">Live — serving this page</div></div>
-    <div class="md:hidden !bg-paper" aria-hidden="true"></div>
+    <div class="p-5"><div class="label mb-2.5">STATUS</div><div class="text-[15px] leading-[1.45] font-medium text-accent">Live, serving this page</div></div>
+    <div class="lg:hidden !bg-paper" aria-hidden="true"></div>
   </div>
 </section>
 
@@ -28,8 +28,8 @@
   <div>
     <h2 class="h3 max-w-[26ch]">Every framework hides the interesting parts.</h2>
     <p class="mt-5 text-[17px] leading-[1.65] max-w-[62ch]">
-      After years of shipping on .NET and Angular, the question was: can I build the whole request lifecycle myself —
-      socket loop, thread dispatch, routing, middleware, templating, static files — small enough to hold in one head,
+      After years of shipping on .NET and Angular, the question was: can I build the whole request lifecycle myself
+      (socket loop, thread dispatch, routing, middleware, templating, static files), small enough to hold in one head,
       robust enough to run in production on Cloud Run?
     </p>
     <p class="mt-[18px] text-[17px] leading-[1.65] text-muted max-w-[62ch]">
@@ -45,8 +45,8 @@
   <div>
     <h2 class="h3 max-w-[26ch]">One thread per request, one linked list per concern.</h2>
     <p class="mt-5 text-[17px] leading-[1.65] max-w-[62ch]">
-      The socket loop accepts and dispatches to a pthread. The request walks a middleware chain — logging, static
-      files, rate limiting, CSRF — then the router, then a controller <code class="ic">ACTION</code>, then a two-pass
+      The socket loop accepts and dispatches to a pthread. The request walks a middleware chain (logging, static
+      files, rate limiting, CSRF), then the router, then a controller <code class="ic">ACTION</code>, then a two-pass
       template render into the layout's body slot.
     </p>
     <div class="diagram mt-7 border border-rule bg-card p-3.5 overflow-x-auto">
@@ -69,11 +69,11 @@
   <div class="flex flex-col gap-[34px]">
     <div class="ruled">
       <div class="flex items-baseline gap-3.5"><span class="font-mono text-[11px] tracking-[.12em] text-accent">D1</span><h3 class="h4 text-[21px]">Thread-per-request over an event loop</h3></div>
-      <p class="mt-3.5 text-[16px] leading-[1.6] text-muted max-w-[60ch]">Simpler invariants, no callback state machines. The throughput ceiling was accepted consciously and measured below — it is nowhere near this site's bottleneck.</p>
+      <p class="mt-3.5 text-[16px] leading-[1.6] text-muted max-w-[60ch]">Simpler invariants, no callback state machines. The throughput ceiling was accepted consciously and measured below; it is nowhere near this site's bottleneck.</p>
     </div>
     <div class="ruled">
       <div class="flex items-baseline gap-3.5"><span class="font-mono text-[11px] tracking-[.12em] text-accent">D2</span><h3 class="h4 text-[21px]">A template engine with six directives</h3></div>
-      <p class="mt-3.5 text-[16px] leading-[1.6] text-muted max-w-[60ch]">Escaped <code class="ic">&#123;&#123;key&#125;&#125;</code>, raw <code class="ic">&#123;&#123;&#123;key&#125;&#125;&#125;</code>, <code class="ic">#if</code>/<code class="ic">else</code>, <code class="ic">#each</code>, <code class="ic">&#64;layout</code> and <code class="ic">&#64;csrf</code>, plus a two-pass layout render. No partials, no filters, no expression language — enough for real pages, nothing speculative.</p>
+      <p class="mt-3.5 text-[16px] leading-[1.6] text-muted max-w-[60ch]">Escaped <code class="ic">&#123;&#123;key&#125;&#125;</code>, raw <code class="ic">&#123;&#123;&#123;key&#125;&#125;&#125;</code>, <code class="ic">#if</code>/<code class="ic">else</code>, <code class="ic">#each</code>, <code class="ic">&#64;layout</code> and <code class="ic">&#64;csrf</code>, plus a two-pass layout render. No partials, no filters, no expression language: enough for real pages, nothing speculative.</p>
     </div>
     <div class="ruled">
       <div class="flex items-baseline gap-3.5"><span class="font-mono text-[11px] tracking-[.12em] text-accent">D3</span><h3 class="h4 text-[21px]">Linked-list middleware chain</h3></div>
@@ -111,7 +111,7 @@
     <a href="/api/status" class="btn btn-sm btn-outline shrink-0">/api/status →</a>
   </div>
   <p class="mt-8 font-mono text-[11.5px] leading-[1.7] tracking-[.04em] text-muted max-w-[70ch]">
-    Benchmark: hey, 50 concurrent connections, 10s runs (median of 3), Intel N100 (4 cores) under WSL2 — laptop-class
+    Benchmark: hey, 50 concurrent connections, 10s runs (median of 3), Intel N100 (4 cores) under WSL2: laptop-class
     hardware, not the Cloud Run deployment. Numbers are for honesty, not bragging: a thread-per-request C server on a
     small box outruns what this site will ever need.
   </p>

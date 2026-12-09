@@ -40,7 +40,7 @@
     <h2 class="h3 max-w-[26ch]">Two production systems.</h2>
     <div class="rule-grid grid-cols-1 md:grid-cols-2 mt-7">
       <a href="/projects/llm-gateway" class="p-6 flex flex-col gap-3 min-h-[260px]">
-        <div class="flex items-center justify-between gap-3 label"><span class="text-accent">Freelance engagement</span><span class="st-live">Active</span></div>
+        <div class="flex items-center justify-between gap-3 label"><span class="text-accent">Freelance engagement</span><span class="st-off">Ended 2025</span></div>
         <div class="text-[22px] leading-[1.15] tracking-[-.02em] font-semibold mt-1">On-prem AI gateway for banking</div>
         <div class="text-[14.5px] leading-[1.55] text-muted">A freelance engagement for a bank: multi-provider LLM routing behind one API surface, RAG pipelines with vector search, multi-agent orchestration, and zero external data egress. Architected in C#/.NET.</div>
         <div class="mt-auto pt-4 flex items-center justify-between gap-3">
@@ -60,7 +60,7 @@
     </div>
     <div class="mt-7 panel-accent flex flex-col sm:flex-row sm:items-center gap-4 justify-between">
       <div class="flex items-start gap-3">
-        <span class="w-[7px] h-[7px] rounded-full bg-accent shrink-0 mt-2 pulse-dot"></span>
+        <span class="w-[7px] h-[7px] rounded-full bg-accent shrink-0 mt-2"></span>
         <p class="text-[15px] leading-[1.6]">
           <span class="font-semibold">Also ongoing:</span> monolith → .NET microservices migrations in banking environments.
         </p>
@@ -77,7 +77,7 @@
     <h2 class="h3 max-w-[26ch]">AI tools, run against a daemon I control.</h2>
     <p class="mt-5 text-[17px] leading-[1.65] max-w-[62ch]">
       Personal builds sitting on a local Ollama daemon. Embeddings come from <code class="ic">mxbai-embed-large</code>,
-      chat from whichever model fits the task. No API keys checked into anything, no provider lock-in — the cloud bridge
+      chat from whichever model fits the task. No API keys checked into anything, no provider lock-in. The cloud bridge
       is opt-in via the <code class="ic">:cloud</code> suffix when a model is too heavy to host.
     </p>
     <div class="rule-grid grid-cols-1 sm:grid-cols-3 mt-7">
@@ -92,7 +92,7 @@
           <div class="flex items-baseline gap-3.5"><span class="font-mono text-[11px] tracking-[.12em] text-accent">01</span><h3 class="h4">Document OCR &amp; extraction pipeline</h3></div>
           <span class="label st-live shrink-0">Active</span>
         </div>
-        <p class="body-muted mt-3.5 max-w-[60ch]">Ingests document scans, runs OCR, then hands the raw text to a local LLM that classifies the document type and pulls out the fields that actually matter — dates, parties, totals, identifiers. Output drops into a searchable store, not a wall of unstructured text.</p>
+        <p class="body-muted mt-3.5 max-w-[60ch]">Ingests document scans, runs OCR, then hands the raw text to a local LLM that classifies the document type and pulls out the fields that matter: dates, parties, totals, identifiers. Output drops into a searchable store, not a wall of unstructured text.</p>
         <div class="flex flex-wrap gap-1.5 mt-4"><span class="tag tag-sm">OCR</span><span class="tag tag-sm">classifier</span><span class="tag tag-sm">structured extraction</span><span class="tag tag-sm">ollama</span></div>
       </div>
       <div class="ruled">
@@ -100,7 +100,7 @@
           <div class="flex items-baseline gap-3.5"><span class="font-mono text-[11px] tracking-[.12em] text-accent">02</span><h3 class="h4">Retrieval-augmented chat, end to end</h3></div>
           <span class="label st-live shrink-0">Active</span>
         </div>
-        <p class="body-muted mt-3.5 max-w-[60ch]">The unglamorous one. Embed a corpus, store the vectors, do a kNN lookup at query time, stitch the top chunks into the prompt, send it to the model. Built to wire the moving parts together myself instead of trusting a framework — chunking, recall thresholds, and prompt budget all picked deliberately.</p>
+        <p class="body-muted mt-3.5 max-w-[60ch]">The unglamorous one. Embed a corpus, store the vectors, do a kNN lookup at query time, stitch the top chunks into the prompt, send it to the model. Built to wire the moving parts together myself instead of trusting a framework: chunking, recall thresholds, and prompt budget all picked deliberately.</p>
         <div class="flex flex-wrap gap-1.5 mt-4"><span class="tag tag-sm">embeddings</span><span class="tag tag-sm">vector search</span><span class="tag tag-sm">prompt budget</span><span class="tag tag-sm">streaming</span></div>
       </div>
       <div class="ruled">
@@ -108,15 +108,15 @@
           <div class="flex items-baseline gap-3.5"><span class="font-mono text-[11px] tracking-[.12em] text-accent">03</span><h3 class="h4">Terminal coding assistant, in Go</h3></div>
           <span class="label st-live shrink-0">Active</span>
         </div>
-        <p class="body-muted mt-3.5 max-w-[60ch]">A single Go binary that talks to the local Ollama daemon and answers from inside the shell. Streams tokens as they arrive, keeps a session buffer, and stays out of the way — no browser tab, no auth dance, no leaving the terminal to ask a small question.</p>
+        <p class="body-muted mt-3.5 max-w-[60ch]">A single Go binary that talks to the local Ollama daemon and answers from inside the shell. Streams tokens as they arrive, keeps a session buffer, and stays out of the way: no browser tab, no auth dance, no leaving the terminal to ask a small question.</p>
         <div class="flex flex-wrap gap-1.5 mt-4"><span class="tag tag-sm">go</span><span class="tag tag-sm">ollama</span><span class="tag tag-sm">streaming</span><span class="tag tag-sm">single binary</span></div>
       </div>
       <div class="ruled">
         <div class="flex items-baseline justify-between gap-3">
-          <div class="flex items-baseline gap-3.5"><span class="font-mono text-[11px] tracking-[.12em] text-accent">04</span><h3 class="h4">The Council — multi-agent deliberation</h3></div>
+          <div class="flex items-baseline gap-3.5"><span class="font-mono text-[11px] tracking-[.12em] text-accent">04</span><h3 class="h4">The Council: multi-agent deliberation</h3></div>
           <span class="label st-live shrink-0">Shipped · cloud API</span>
         </div>
-        <p class="body-muted mt-3.5 max-w-[60ch]">Four Claude personas — Philosopher, Contrarian, Romanticist, Analyst — argue a question in parallel. An Arbiter persona reads the four outputs and synthesizes a single answer. Dark grimoire UI, hand-drawn SVG avatars. Built to see if forcing disagreement produces better answers than asking one model twice. The one exception to the local-first rule: it calls the Claude API rather than the local daemon.</p>
+        <p class="body-muted mt-3.5 max-w-[60ch]">Four Claude personas (Philosopher, Contrarian, Romanticist, Analyst) argue a question in parallel. An Arbiter persona reads the four outputs and synthesizes a single answer. Dark grimoire UI, hand-drawn SVG avatars. Built to see if forcing disagreement produces better answers than asking one model twice. The one exception to the local-first rule: it calls the Claude API rather than the local daemon.</p>
         <div class="flex flex-wrap gap-1.5 mt-4"><span class="tag tag-sm">React</span><span class="tag tag-sm">multi-agent</span><span class="tag tag-sm">Claude API</span><span class="tag tag-sm">SVG avatars</span></div>
       </div>
     </div>

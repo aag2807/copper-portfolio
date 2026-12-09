@@ -10,3 +10,7 @@ node_modules/
 !/tests/test_*.c
 /public/lua/
 /public/framework/
+/public/lunar/
+
+# Private notes, never committed
+/drafts/

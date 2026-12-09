@@ -386,6 +386,7 @@ void render_not_found(Response* res)
     ViewData data[] = {
         {"title", "text", "Not found (404)", NULL},
         {"description", "text", "No route matches this path on alvaro-guzman.com.", NULL},
+        {"planet", "text", "1", NULL}, /* the 404 keeps the ASCII Earth (universe.js) */
         {NULL, NULL, NULL, NULL},
     };
     response_status(res, 404, "Not Found");

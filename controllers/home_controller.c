@@ -7,12 +7,13 @@
 ACTION(home_index)
 {
     ViewData data[] = {
-        {"title", "text", "Senior Full-Stack Engineer, Payments & Banking · .NET · Angular", NULL},
+        {"title", "text", "AI Engineer · LLM and agent systems · TypeScript, .NET", NULL},
         {"description", "text",
-         "Alvaro Guzman, senior full-stack engineer for payments and banking software: .NET, Angular, TypeScript. 7+ years, 60+ payment integrations. Open to Senior/Staff IC roles; UTC−4.",
+         "Alvaro Guzman, AI engineer: RAG and agent developer tooling at Clarika, and an on-prem LLM gateway for a bank with zero data egress. 7+ years of TypeScript and .NET, 60+ payment integrations. Open to one full-time role; UTC−4.",
          NULL},
         {"path", "text", str_cstr(&req->path), NULL},
-        {"alpine", "text", "1", NULL}, /* terminal */
+        {"alpine", "text", "1", NULL},   /* terminal */
+        {"creation", "text", "1", NULL}, /* the hands in the hero */
         {NULL, NULL, NULL, NULL},
     };
     response_status(res, 200, "OK");
@@ -39,7 +40,7 @@ ACTION(home_contact)
         {"title", "text", "Contact", NULL},
         {"path", "text", str_cstr(&req->path), NULL},
         {"description", "text",
-         "Hire Alvaro Guzman, senior full-stack engineer (Santo Domingo, UTC−4): Senior/Staff IC, full-time via employer of record or long-term contract. Replies within 24 hours.",
+         "Hire Alvaro Guzman, AI engineer (Santo Domingo, UTC−4): one full-time senior IC role. Replies within 24 hours.",
          NULL},
         {"alpine", "text", "1", NULL}, /* contact form */
         {NULL, NULL, NULL, NULL},
@@ -54,7 +55,7 @@ ACTION(home_counter)
         {"title", "text", "Counter", NULL},
         {"path", "text", str_cstr(&req->path), NULL},
         {"description", "text",
-         "A reactive counter in Lua, running in the browser via wasmoon (Lua 5.4 compiled to WASM). One signal, two handlers, no virtual DOM.",
+         "A reactive counter written in Lunar, typed Lua, compiled to Lua and running in the browser on wasmoon (Lua 5.4 in WebAssembly). One typed signal, no virtual DOM.",
          NULL},
         {"luaModule", "text", "pages/counter", NULL},
         {NULL, NULL, NULL, NULL},
@@ -69,7 +70,7 @@ ACTION(home_todolist)
         {"title", "text", "Todos", NULL},
         {"path", "text", str_cstr(&req->path), NULL},
         {"description", "text",
-         "A todo list in Lua, running in the browser via wasmoon (Lua 5.4 compiled to WASM). Two signals and one effect re-render the list.",
+         "A todo list written in Lunar, typed Lua, running in the browser on wasmoon (Lua 5.4 in WebAssembly). Typed signals and one effect re-render the list.",
          NULL},
         {"luaModule", "text", "pages/todolist", NULL},
         {NULL, NULL, NULL, NULL},
@@ -81,13 +82,13 @@ ACTION(home_todolist)
 ACTION(home_playground)
 {
     ViewData data[] = {
-        {"title", "text", "Lua playground", NULL},
+        {"title", "text", "Lunar playground", NULL},
         {"path", "text", str_cstr(&req->path), NULL},
         {"description", "text",
-         "Edit and run Lua 5.4 in the browser: wasmoon compiles the reference interpreter to WebAssembly. Live DOM preview, console, instruction-limit guard.",
+         "The Lunar compiler, built to WebAssembly: type errors as you type, hover types, completion, the emitted Lua line by line, share links, and a sandboxed Lua 5.4 engine to run it.",
          NULL},
         {"luaModule", "text", "pages/playground", NULL},
-        {"sky", "text", "dim", NULL}, /* dense page: universe.js dims */
+        {"sky", "text", "dim", NULL}, /* dense page: the background dims */
         {NULL, NULL, NULL, NULL},
     };
     response_status(res, 200, "OK");
@@ -100,10 +101,10 @@ ACTION(home_reconcile)
         {"title", "text", "Reconciliation checker", NULL},
         {"path", "text", str_cstr(&req->path), NULL},
         {"description", "text",
-         "Match an internal payments ledger against a provider settlement report, by reference, in Lua running in the browser. Planted discrepancies, live verdicts, integer cents.",
+         "Match an internal payments ledger against a provider settlement report, by reference, in typed Lunar running as Lua in the browser. Planted discrepancies, live verdicts, integer cents.",
          NULL},
         {"luaModule", "text", "pages/reconcile", NULL},
-        {"sky", "text", "dim", NULL}, /* dense page: universe.js dims */
+        {"sky", "text", "dim", NULL}, /* dense page: the background dims */
         {NULL, NULL, NULL, NULL},
     };
     response_status(res, 200, "OK");

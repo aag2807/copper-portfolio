@@ -1,0 +1,23 @@
+-- The browser bridge js/main.js hands every engine as the global `dom`
+-- (makeBridge). Elements and events are JavaScript objects: their
+-- properties are read and written straight through wasmoon.
+
+declare interface Element
+    [key: string]: any
+end
+
+declare interface DomEvent
+    [key: string]: any
+end
+
+declare namespace dom
+    function create(tag: string): Element
+    function text(s: string): Element
+    function append(parent: Element, child: Element): void
+    function setAttr(el: Element, key: string, value: string): void
+    function setText(node: Element, text: string): void
+    function clear(el: Element): void
+    function on(el: Element, event: string, handler: (e: DomEvent) => void): void
+    function mount(el: Element, selector: string): void
+    function query(selector: string): Element?
+end

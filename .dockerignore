@@ -16,6 +16,7 @@ server
 node_modules
 public/framework
 public/lua
+public/lunar
 
 # OS noise
 .DS_Store
@@ -29,3 +30,6 @@ Thumbs.db
 **/*.d
 tests/test_*
 !tests/test_*.c
+
+# Notes that never ship
+drafts

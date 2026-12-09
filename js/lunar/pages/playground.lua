@@ -32,11 +32,13 @@ end
 
 playground = {}
 
--- Runs the source the page left in __src. Returns nil, or the error message.
+-- Runs the Lua the page left in __src (compiled from the editor's Lunar).
+-- Returns nil, or the error message; "main.lua:N:" is mapped back to the
+-- Lunar line by the page.
 function playground.run()
 	local src = __src
 	__src = nil
-	local chunk, err = load(src, "@playground.lua", "t")
+	local chunk, err = load(src, "@main.lua", "t")
 	if not chunk then return err end
 	debug.sethook(trip, "", LIMIT)
 	local ok, e = pcall(chunk)

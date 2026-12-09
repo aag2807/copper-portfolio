@@ -1,0 +1,6 @@
+{
+  "rootDir": ".",
+  "outDir": "../../public/lua",
+  "target": "lua54",
+  "declarations": ["types"]
+}

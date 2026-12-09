@@ -7,7 +7,9 @@ tag: engineering
 tags: canvas, javascript, rendering, c-copper
 ---
 
-If you're reading this on a laptop, there's an Earth turning slowly behind the text, made entirely of characters. There's a Moon on the left and a bunch of little star clusters. Move your mouse over them and they light up. Switch to dark mode and the night side of the planet gets city lights.
+> **Editor's note, December 2026.** The site's background is now water: a ripple simulation in WebGL, drawn in glyphs, that your pointer drags through like a stick. The Earth described here still turns on the [404 page](/this-page-does-not-exist), where it fits: you're lost in space. Everything below is still how it works.
+
+When this was written, there was an Earth turning slowly behind the text, made entirely of characters. There's a Moon on the left and a bunch of little star clusters. Move your mouse over them and they light up. Switch to dark mode and the night side of the planet gets city lights.
 
 All of it is one canvas and one JavaScript file, no libraries. It's about 31 KB, or 11 KB gzipped. I want to write down how it works, because a few parts of it were harder than I expected and I learned something from each one.
 

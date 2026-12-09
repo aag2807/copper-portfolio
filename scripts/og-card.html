@@ -26,36 +26,51 @@
   .k { font-size: 13px; letter-spacing: .16em; color: var(--muted); }
   .v { margin-top: 10px; font-size: 26px; font-weight: 600; letter-spacing: -.01em; }
   .v.url { color: var(--moss); font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 24px; }
-  .globe { position: absolute; right: -70px; top: 92px; font-size: 13px; line-height: 13px; color: var(--ink); opacity: .075; white-space: pre; pointer-events: none; }
+  .flow { position: absolute; inset: 0; font-size: 13px; line-height: 15px; color: var(--ink); white-space: pre; pointer-events: none; overflow: hidden; }
+  .flow b { font-weight: 400; color: var(--copper); }
+  .top, .eyebrow, h1, .pos, .bottom { position: relative; }
+  .top, .bottom { background: var(--paper); }
 </style>
 </head>
 <body>
-  <pre class="globe mono" id="globe" aria-hidden="true"></pre>
+  <pre class="flow mono" id="flow" aria-hidden="true"></pre>
   <div class="top mono"><span class="id">A_GUZMAN</span><span class="ver">SANTO DOMINGO, DO · AST (UTC−4)</span></div>
-  <div class="eyebrow mono"><span class="dot"></span>SENIOR FULLSTACK ENGINEER</div>
+  <div class="eyebrow mono"><span class="dot"></span>AI ENGINEER · LLM AND AGENT SYSTEMS</div>
   <h1>Alvaro Guzman</h1>
-  <div class="pos">Fintech <span>·</span> .NET <span>·</span> Applied AI</div>
+  <div class="pos">AI engineered with craft.</div>
   <div class="bottom">
-    <div class="cell"><div class="k mono">EXPERIENCE</div><div class="v">7+ years</div></div>
+    <div class="cell"><div class="k mono">SHIPPING</div><div class="v">RAG · agents</div></div>
     <div class="cell"><div class="k mono">PAYMENTS</div><div class="v">60+ gateways</div></div>
-    <div class="cell"><div class="k mono">SYSTEMS</div><div class="v">C · Go · Odin</div></div>
+    <div class="cell"><div class="k mono">EXPERIENCE</div><div class="v">7+ years</div></div>
     <div class="cell"><div class="k mono">PORTFOLIO</div><div class="v url">alvaro-guzman.com</div></div>
   </div>
   <script>
-    // Faint static ASCII sphere, echoing the site's background.
+    // A still frame of the site's "currents" background: diagonal lanes of
+    // glyphs bending around a marble on the right, fading out to the left so
+    // the type stays clean. Deterministic, so the card renders the same twice.
     (function () {
-      var ramp = " .:-=+*#%@", R = 17, out = "";
-      for (var y = -R; y <= R; y++) {
+      var cols = 150, rows = 42, mx = 112, my = 17, out = "";
+      for (var y = 0; y < rows; y++) {
         var row = "";
-        for (var x = -R * 2; x <= R * 2; x++) {
-          var nx = x / (R * 2), ny = y / R, d = nx * nx + ny * ny;
-          if (d > 1) { row += " "; continue; }
-          var nz = Math.sqrt(1 - d), l = Math.max(0, -0.5 * nx - 0.45 * ny + 0.74 * nz);
-          row += ramp[Math.min(ramp.length - 1, Math.floor(l * ramp.length))];
+        for (var x = 0; x < cols; x++) {
+          var px = x * 0.52, py = y;                         // cell aspect
+          var dx = px - mx * 0.52, dy = py - my, d = Math.sqrt(dx * dx + dy * dy);
+          // lanes run up-right; the marble pushes them apart
+          var across = (py + px * 0.42) / 2.3;
+          across += 0.9 * Math.exp(-(d * d) / 70) * (dy + dx * 0.42 > 0 ? 1 : -1);
+          across += 0.12 * Math.sin(px * 0.09 + Math.floor(across) * 2.3);
+          var f = Math.abs(across - Math.round(across));
+          var fade = Math.min(1, Math.max(0, (x - 56) / 46));
+          if (d < 3 || fade <= 0) { row += " "; continue; }
+          var ch = f < 0.1 ? "/" : f < 0.16 ? ":" : " ";
+          if (ch !== " " && ((x * 13 + y * 29) % 97) / 97 > fade) ch = " ";
+          row += ch !== " " && d < 9 ? "<b>" + ch + "</b>" : ch;
         }
         out += row + "\n";
       }
-      document.getElementById("globe").textContent = out;
+      var el = document.getElementById("flow");
+      el.innerHTML = out;
+      el.style.opacity = ".2";
     })();
   </script>
 </body>

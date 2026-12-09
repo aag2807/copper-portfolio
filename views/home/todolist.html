@@ -2,13 +2,13 @@
   <div class="flex items-center gap-2 mono-sm tracking-[.1em]">
     <a href="/workshop" class="hover:text-accent transition-colors">← Workshop</a>
   </div>
-  <h1 class="h3">Todo list, in Lua on WASM</h1>
+  <h1 class="h3">Todo list, in Lunar on WASM</h1>
 
   <section class="rule-grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
     <!-- Mount target -->
-    <div class="flex flex-col">
+    <div class="flex flex-col min-w-0">
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3.5 border-b border-rule label">
-        <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-accent"></span>Running now · pages/todolist.lua</span>
+        <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-accent"></span>Running now · compiled from pages/todolist.lunar</span>
         <span class="normal-case tracking-[.06em]">data-lua-module="pages/todolist"</span>
       </div>
       <div class="p-8 min-h-[300px]">
@@ -17,33 +17,16 @@
     </div>
 
     <!-- Source -->
-    <div class="flex flex-col">
+    <div class="flex flex-col min-w-0">
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3.5 border-b border-rule label">
-        <span>Source (excerpt)</span>
-        <a href="/static/lua/pages/todolist.lua" class="normal-case tracking-[.06em] hover:text-accent transition-colors">full file →</a>
+        <span>Source · Lunar</span>
+        <a href="/static/lunar/pages/todolist.lunar" class="normal-case tracking-[.06em] hover:text-accent transition-colors">pages/todolist.lunar, <span data-lunar-source-range="pages/todolist.lunar">verbatim</span> →</a>
       </div>
-      <pre class="code code-sm flex-1"><span class="k">local</span> items, setItems = reactive.signal({})
-<span class="k">local</span> draft, setDraft = reactive.signal(<span class="s">""</span>)
-
-<span class="k">local function</span> addItem()
-    <span class="k">local</span> d = draft()
-    <span class="k">if</span> d == <span class="s">""</span> <span class="k">then return end</span>
-    <span class="k">local</span> copy = {}
-    <span class="k">for</span> i, v <span class="k">in</span> ipairs(items()) <span class="k">do</span> copy[i] = v <span class="k">end</span>
-    copy[#copy+<span class="n">1</span>] = d
-    setItems(copy)
-    setDraft(<span class="s">""</span>)
-<span class="k">end</span>
-
-reactive.effect(<span class="k">function</span>()
-    list.innerHTML = <span class="s">""</span>
-    <span class="k">for</span> _, v <span class="k">in</span> ipairs(items()) <span class="k">do</span>
-        dom.append(list, h(<span class="s">"li"</span>, {}, v))
-    <span class="k">end</span>
-<span class="k">end</span>)</pre>
+      <pre class="code code-sm flex-1 max-h-[640px]" data-lunar-source="pages/todolist.lunar">-- loading pages/todolist.lunar…</pre>
       <p class="px-5 py-4 border-t border-rule text-[14px] leading-[1.55] text-muted">
-        Two signals + one effect. The effect tears down and rebuilds the list whenever the items signal mutates.
+        The module running on the left, fetched as written. The list is a typed signal of strings; handlers get a <code class="ic">DomEvent</code> from the bridge's declarations, so a typo in a field the bridge does not have fails the build, not the click.
       </p>
+      <a href="/playground" class="px-5 py-3.5 border-t border-rule mono-sm tracking-[.1em] text-accent hover:text-ink transition-colors">Edit, type-check and run this code →</a>
     </div>
   </section>
 </div>

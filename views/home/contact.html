@@ -62,10 +62,10 @@
   <section class="pt-12 pb-10 lg:pt-[76px] lg:pb-12 grid grid-cols-1 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] gap-10 lg:gap-14 border-b border-rule">
     <div>
       <div class="eyebrow flex items-center gap-2.5 mb-7">
-        <span class="w-[7px] h-[7px] rounded-full bg-accent inline-block shrink-0 pulse-dot"></span>
+        <span class="w-[7px] h-[7px] rounded-full bg-accent inline-block shrink-0"></span>
         <span>Contact · open to offers</span>
       </div>
-      <h1 class="display max-w-[18ch]">Hiring a senior or staff engineer? Let's talk.</h1>
+      <h1 class="display max-w-[18ch]">Hiring a senior AI engineer? Let's talk.</h1>
       <p class="lede mt-6 max-w-[56ch]">
         Senior or Staff IC, full-time through an employer of record or on a long-term contract. I'm in Santo Domingo
         (UTC−4), with full US Eastern overlap. Email is fastest: include the role, the stack and the constraint you're
@@ -105,7 +105,7 @@
       <div class="flex flex-col gap-3.5 text-[16px] leading-[1.55]">
         <div class="flex gap-3"><span class="font-mono text-[12px] text-accent pt-[3px]">+</span><span>Senior or Staff IC work on .NET / Angular platforms in payments, fintech or banking.</span></div>
         <div class="flex gap-3"><span class="font-mono text-[12px] text-accent pt-[3px]">+</span><span>Applied AI: on-prem LLM gateways, RAG, agent orchestration under real compliance constraints.</span></div>
-        <div class="flex gap-3"><span class="font-mono text-[12px] text-accent pt-[3px]">+</span><span>Systems-adjacent problems — runtimes, performance, protocol work — where reading the C matters.</span></div>
+        <div class="flex gap-3"><span class="font-mono text-[12px] text-accent pt-[3px]">+</span><span>Systems-adjacent problems (runtimes, performance, protocol work) where reading the C matters.</span></div>
         <div class="flex gap-3"><span class="font-mono text-[12px] text-accent pt-[3px]">+</span><span>Teams that want payment and banking integrations done once, properly.</span></div>
       </div>
     </div>
@@ -124,12 +124,12 @@
     <div>
       <h2 class="h3 max-w-[20ch]">Or send it from here.</h2>
       <p class="mt-4 text-[16px] leading-[1.6] text-muted max-w-[40ch]">
-        Posts to <code class="ic">/api/contact</code> on this same C server — the handler validates the body, calls
+        Posts to <code class="ic">/api/contact</code> on this same C server. The handler validates the body, calls
         Resend over HTTPS via libcurl, and reports the round-trip back here. No CRM, no autoresponder.
       </p>
 
       <!-- Tunnel log -->
-      <div class="mt-7 border border-rule bg-card">
+      <div class="island mt-7 border border-rule bg-card">
         <div class="flex items-center justify-between px-4 py-2.5 border-b border-rule label">
           <span>Request log</span>
           <span class="flex items-center gap-1.5 text-accent">
@@ -192,7 +192,7 @@
               Posting...
             </span>
           </button>
-          <span aria-live="polite" class="label text-copper"><span x-show="state === 'error'">all three fields required — or see the log</span></span>
+          <span aria-live="polite" class="label text-copper"><span x-show="state === 'error'">all three fields required, or see the log</span></span>
         </div>
       </form>
     </div>

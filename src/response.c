@@ -119,7 +119,10 @@ void response_flush(Response* res, int fd)
     str_append(&buf, "X-Content-Type-Options: nosniff\r\n");
     str_append(&buf, "Referrer-Policy: strict-origin-when-cross-origin\r\n");
     str_append(&buf, "Strict-Transport-Security: max-age=31536000; includeSubDomains\r\n");
-    str_append(&buf, "Content-Security-Policy: frame-ancestors 'none'\r\n");
+    // A handler may set its own (the playground's run frame allows 'self').
+    char csp[8];
+    if (!response_get_header(res, "Content-Security-Policy", csp, sizeof(csp)))
+        str_append(&buf, "Content-Security-Policy: frame-ancestors 'none'\r\n");
     str_append(&buf, "Permissions-Policy: camera=(), microphone=(), geolocation=()\r\n");
     str_append(&buf, str_cstr(&res->headers));
     str_append(&buf, "\r\n");

@@ -23,7 +23,7 @@
 <section class="rule-grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] mt-11">
   <div class="p-7 lg:p-[34px_30px] flex flex-col">
     <div class="label">Live source</div>
-    <h2 class="h3 mt-[18px] max-w-[22ch]">src/router.c — thread-safe pattern matching.</h2>
+    <h2 class="h3 mt-[18px] max-w-[22ch]">src/router.c: thread-safe pattern matching.</h2>
     <p class="body-muted mt-4 max-w-[42ch]">
       Literal routes short-circuit on <code class="ic">strcmp</code>. Parameterised routes tokenise both pattern and
       path with <code class="ic">strtok_r</code>, binding <code class="ic">{param}</code> segments onto the request.
@@ -111,7 +111,7 @@
   <div class="flex flex-col gap-8">
     <div class="ruled">
       <div class="flex items-baseline justify-between gap-3">
-        <div class="flex items-baseline gap-3.5"><span class="font-mono text-[11px] tracking-[.12em] text-accent">01</span><h3 class="h4">Cobre — Razor-pages-inspired web framework in C</h3></div>
+        <div class="flex items-baseline gap-3.5"><span class="font-mono text-[11px] tracking-[.12em] text-accent">01</span><h3 class="h4">Cobre: a Razor Pages-inspired web framework in C</h3></div>
         <span class="label st-wip shrink-0">In development</span>
       </div>
       <p class="body-muted mt-3.5 max-w-[60ch]"><code class="ic">.cob</code> source files transpile to <code class="ic">.gen.c</code>, then compile to <code class="ic">.so</code> and hot-load. Arena allocator with a <code class="ic">Str</code> type, <code class="ic">goto cleanup</code> error handling, TOML config. The opinionated successor to c-copper.</p>
@@ -119,15 +119,15 @@
     </div>
     <div class="ruled">
       <div class="flex items-baseline justify-between gap-3">
-        <div class="flex items-baseline gap-3.5"><span class="font-mono text-[11px] tracking-[.12em] text-accent">02</span><h3 class="h4">Lunar — statically-typed superset of Lua</h3></div>
+        <div class="flex items-baseline gap-3.5"><span class="font-mono text-[11px] tracking-[.12em] text-accent">02</span><h3 class="h4">Lunar: a statically typed superset of Lua</h3></div>
         <span class="label st-live shrink-0">Active</span>
       </div>
-      <p class="body-muted mt-3.5 max-w-[60ch]">Compiler, LSP, bundler, test framework — all in Go. TypeScript-for-Lua, end to end. Types on top of Lua semantics, so a codebase that outgrows plain Lua stays readable for the next person.</p>
-      <div class="flex flex-wrap gap-1.5 mt-4 items-center"><span class="tag tag-sm">Go</span><span class="tag tag-sm">compiler</span><span class="tag tag-sm">LSP</span><span class="tag tag-sm">bundler</span><a href="https://github.com/aag2807/lunar" target="_blank" rel="noreferrer" class="tag tag-sm tag-accent hover:bg-accent hover:text-on-accent transition-colors">source →</a></div>
+      <p class="body-muted mt-3.5 max-w-[60ch]">Compiler, LSP, bundler, test framework, all in Go, and a WebAssembly build that compiles in memory with output byte-identical to the CLI: it powers the <a href="/playground" class="text-accent hover:text-ink">playground</a>. Types on top of Lua semantics, so a codebase that outgrows plain Lua stays readable for the next person. This site's demos are written in it.</p>
+      <div class="flex flex-wrap gap-1.5 mt-4 items-center"><span class="tag tag-sm">Go</span><span class="tag tag-sm">compiler</span><span class="tag tag-sm">LSP</span><span class="tag tag-sm">bundler</span><span class="tag tag-sm">wasm</span><a href="https://github.com/aag2807/lunar" target="_blank" rel="noreferrer" class="tag tag-sm tag-accent hover:bg-accent hover:text-on-accent transition-colors">source →</a></div>
     </div>
     <div class="ruled">
       <div class="flex items-baseline justify-between gap-3">
-        <div class="flex items-baseline gap-3.5"><span class="font-mono text-[11px] tracking-[.12em] text-muted">03</span><h3 class="h4">Axon — self-hosted LLM gateway</h3></div>
+        <div class="flex items-baseline gap-3.5"><span class="font-mono text-[11px] tracking-[.12em] text-muted">03</span><h3 class="h4">Axon: a self-hosted LLM gateway</h3></div>
         <span class="label st-off shrink-0">Archived</span>
       </div>
       <p class="body-muted mt-3.5 max-w-[60ch]">First pass at an on-premise LLM gateway in C#. Routing, request shaping, prompt template layering. Useful exercise in API surface design and provider abstraction; stays in the archive.</p>

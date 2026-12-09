@@ -9,7 +9,7 @@
       <h1 class="h3">Reconciliation checker</h1>
     </div>
     <p class="text-[15px] leading-[1.6] text-muted max-w-[56ch]">
-      Our ledger against the provider's settlement report, matched by reference in Lua running in your browser.
+      Our ledger against the provider's settlement report, matched by reference in typed Lunar, compiled to Lua and running in your browser.
       Six discrepancies are planted. Edit an amount, currency or status and the verdicts re-run as you type.
     </p>
   </div>
@@ -25,7 +25,7 @@
 
   <section class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)] gap-8 lg:gap-14 pt-8">
     <div>
-      <h2 class="label sec-label">Why this matters</h2>
+      <h2 class="label sec-label">What it catches</h2>
     </div>
     <div class="flex flex-col gap-4 max-w-[64ch]">
       <p class="text-[16px] leading-[1.65]">
@@ -44,11 +44,11 @@
     <div class="flex flex-col">
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3.5 border-b border-rule label">
         <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span>The matching code, as it runs</span>
-        <a href="/static/lua/pages/reconcile.lua" class="normal-case tracking-[.06em] hover:text-accent transition-colors">pages/reconcile.lua, <span data-lua-source-range="pages/reconcile.lua">full file</span> →</a>
+        <a href="/static/lunar/pages/reconcile.lunar" class="normal-case tracking-[.06em] hover:text-accent transition-colors">pages/reconcile.lunar, <span data-lunar-source-range="pages/reconcile.lunar">full file</span> →</a>
       </div>
-      <pre class="code code-sm max-h-[640px]" data-lua-source="pages/reconcile.lua" data-region="reconcile">-- loading pages/reconcile.lua…</pre>
+      <pre class="code code-sm max-h-[640px]" data-lunar-source="pages/reconcile.lunar" data-region="reconcile">-- loading pages/reconcile.lunar…</pre>
       <p class="px-5 py-4 border-t border-rule text-[14px] leading-[1.55] text-muted">
-        Fetched from the same file the engine just mounted, not a copy. The rest of the file is table UI that renders these results.
+        The typed core of the file the engine runs, fetched as written: interfaces for rows, a string enum for verdicts and an exhaustive <code class="ic">match</code>, so a new verdict that no branch handles fails the build. The rest of the file is table UI that renders these results.
       </p>
     </div>
   </section>

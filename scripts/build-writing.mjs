@@ -74,6 +74,22 @@ hljs.registerLanguage("c", hljsC);
 hljs.registerLanguage("csharp", hljsCsharp);
 hljs.registerLanguage("sql", hljsSql);
 hljs.registerLanguage("lua", hljsLua);
+// Lunar: Lua plus its type-level keywords (github.com/aag2807/lunar)
+hljs.registerLanguage("lunar", (h) => {
+  const lua = hljsLua(h);
+  const kw = lua.keywords || {};
+  const extra = "class interface enum type match with import export from private protected public readonly static abstract extends implements declare namespace async await as is new constructor";
+  return {
+    ...lua,
+    name: "Lunar",
+    aliases: ["lunar"],
+    keywords: {
+      ...kw,
+      keyword: [kw.keyword || "", extra].join(" ").trim(),
+      type: "string number boolean any void never unknown nil table",
+    },
+  };
+});
 hljs.registerLanguage("bash", hljsBash);
 hljs.registerLanguage("json", hljsJson);
 hljs.registerLanguage("go", hljsGo);
@@ -250,7 +266,7 @@ writeFileSync(
     <h1 class="display max-w-[16ch]">Notes from writing it myself.</h1>
   </div>
   <p class="lede-muted max-w-[42ch]">
-    Long-form writeups of things built here — systems work, applied LLMs in regulated environments, and what breaks
+    Long-form writeups of things built here: systems work, applied LLMs in regulated environments, and what breaks
     when you remove the framework. Canonical on this domain.
   </p>
 </section>

@@ -18,7 +18,10 @@
 
   <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_240px] gap-12 lg:gap-16 pt-12">
     <div class="prose-article">
-<p>If you&#39;re reading this on a laptop, there&#39;s an Earth turning slowly behind the text, made entirely of characters. There&#39;s a Moon on the left and a bunch of little star clusters. Move your mouse over them and they light up. Switch to dark mode and the night side of the planet gets city lights.</p>
+<blockquote>
+<p><strong>Editor&#39;s note, December 2026.</strong> The site&#39;s background is now water: a ripple simulation in WebGL, drawn in glyphs, that your pointer drags through like a stick. The Earth described here still turns on the <a href="/this-page-does-not-exist">404 page</a>, where it fits: you&#39;re lost in space. Everything below is still how it works.</p>
+</blockquote>
+<p>When this was written, there was an Earth turning slowly behind the text, made entirely of characters. There&#39;s a Moon on the left and a bunch of little star clusters. Move your mouse over them and they light up. Switch to dark mode and the night side of the planet gets city lights.</p>
 <p>All of it is one canvas and one JavaScript file, no libraries. It&#39;s about 31 KB, or 11 KB gzipped. I want to write down how it works, because a few parts of it were harder than I expected and I learned something from each one.</p>
 <h2 id="the-earth-is-a-grid">The Earth is a grid</h2>
 <p>The globe is a grid of cells, one character per cell. Each cell is 0.6 by 1.25 times the font size, which is roughly the shape of a monospace character. For every cell inside the circle I work out where that point would sit on a sphere, and from there its latitude and longitude.</p>

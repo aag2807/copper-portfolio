@@ -8,17 +8,17 @@
     </div>
     <p class="lede-muted">
       On-premise LLM platform for a bank, architected in C#/.NET. Multi-provider model routing, RAG
-      pipelines with vector search, multi-agent orchestration — and a hard requirement of zero external data egress.
-      A freelance engagement: the bank's name stays private and specifics are under NDA.
+      pipelines with vector search, multi-agent orchestration, and a hard requirement of zero external data egress.
+      A freelance engagement that ended in 2025: the bank's name stays private and specifics are under NDA.
     </p>
   </div>
-  <div class="rule-grid grid-cols-2 md:grid-cols-[repeat(auto-fit,minmax(160px,1fr))] mt-11">
+  <div class="rule-grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 mt-11">
     <div class="p-5"><div class="label mb-2.5">ROLE</div><div class="text-[15px] leading-[1.45] font-medium">Architect, gateway &amp; retrieval</div></div>
     <div class="p-5"><div class="label mb-2.5">STACK</div><div class="text-[15px] leading-[1.45] font-medium">C#/.NET, RAG, vector search</div></div>
     <div class="p-5"><div class="label mb-2.5">CONTEXT</div><div class="text-[15px] leading-[1.45] font-medium">Core banking, regulated</div></div>
-    <div class="p-5"><div class="label mb-2.5">EGRESS</div><div class="text-[15px] leading-[1.45] font-medium">None — by construction</div></div>
-    <div class="p-5"><div class="label mb-2.5">STATUS</div><div class="text-[15px] leading-[1.45] font-medium text-accent">Active — freelance engagement</div></div>
-    <div class="md:hidden !bg-paper" aria-hidden="true"></div>
+    <div class="p-5"><div class="label mb-2.5">EGRESS</div><div class="text-[15px] leading-[1.45] font-medium">None, by construction</div></div>
+    <div class="p-5"><div class="label mb-2.5">STATUS</div><div class="text-[15px] leading-[1.45] font-medium ">Freelance engagement, ended 2025</div></div>
+    <div class="lg:hidden !bg-paper" aria-hidden="true"></div>
   </div>
 </section>
 
@@ -28,7 +28,7 @@
   <div>
     <h2 class="h3 max-w-[26ch]">Regulation set the architecture before I wrote a line.</h2>
     <p class="mt-5 text-[17px] leading-[1.65] max-w-[62ch]">
-      Banks want LLM capability — document understanding, retrieval-augmented answers, agent workflows — but regulation
+      Banks want LLM capability (document understanding, retrieval-augmented answers, agent workflows), but regulation
       and risk mean customer data cannot leave the building. Public-cloud AI APIs are a non-starter; every byte must
       stay on infrastructure the institution controls. That turned the project into an infrastructure problem first
       and a model problem second.
@@ -59,7 +59,7 @@
       <div class="p-5"><div class="label text-accent mb-2.5">EDGE</div><div class="text-[16px] font-semibold tracking-[-.01em]">.NET gateway</div><div class="text-[14px] leading-[1.5] text-muted mt-2">Auth, quotas, request normalisation, audit write-through.</div></div>
       <div class="p-5"><div class="label text-accent mb-2.5">ROUTE</div><div class="text-[16px] font-semibold tracking-[-.01em]">Model router</div><div class="text-[14px] leading-[1.5] text-muted mt-2">Providers behind one contract; swapping engines is config.</div></div>
       <div class="p-5"><div class="label text-accent mb-2.5">RECALL</div><div class="text-[16px] font-semibold tracking-[-.01em]">RAG pipeline</div><div class="text-[14px] leading-[1.5] text-muted mt-2">Chunk → embed → vector search → prompt assembly, each stage tunable.</div></div>
-      <div class="p-5"><div class="label text-accent mb-2.5">PLAN</div><div class="text-[16px] font-semibold tracking-[-.01em]">Orchestrator</div><div class="text-[14px] leading-[1.5] text-muted mt-2">Multi-step agent workflows — deliberate, bounded, logged.</div></div>
+      <div class="p-5"><div class="label text-accent mb-2.5">PLAN</div><div class="text-[16px] font-semibold tracking-[-.01em]">Orchestrator</div><div class="text-[14px] leading-[1.5] text-muted mt-2">Multi-step agent workflows: deliberate, bounded, logged.</div></div>
     </div>
   </div>
 </section>
@@ -74,7 +74,7 @@
     </div>
     <div class="ruled">
       <div class="flex items-baseline gap-3.5"><span class="font-mono text-[11px] tracking-[.12em] text-accent">D2</span><h3 class="h4 text-[21px]">RAG as a pipeline, not a library call</h3></div>
-      <p class="mt-3.5 text-[16px] leading-[1.6] text-muted max-w-[60ch]">Chunking, embedding, vector search, and prompt assembly are explicit stages — each one tunable and auditable on its own.</p>
+      <p class="mt-3.5 text-[16px] leading-[1.6] text-muted max-w-[60ch]">Chunking, embedding, vector search, and prompt assembly are explicit stages, each one tunable and auditable on its own.</p>
     </div>
     <div class="ruled">
       <div class="flex items-baseline gap-3.5"><span class="font-mono text-[11px] tracking-[.12em] text-accent">D3</span><h3 class="h4 text-[21px]">Zero egress as an architectural property</h3></div>
@@ -82,7 +82,7 @@
     </div>
     <div class="ruled">
       <div class="flex items-baseline gap-3.5"><span class="font-mono text-[11px] tracking-[.12em] text-accent">D4</span><h3 class="h4 text-[21px]">C#/.NET, because the institution can operate it</h3></div>
-      <p class="mt-3.5 text-[16px] leading-[1.6] text-muted max-w-[60ch]">The bank's own teams work in .NET. Building the gateway in the same stack means they can extend it, audit it and support it without taking on a new runtime — the orchestration and RAG stages included.</p>
+      <p class="mt-3.5 text-[16px] leading-[1.6] text-muted max-w-[60ch]">The bank's own teams work in .NET. Building the gateway in the same stack means they can extend it, audit it and support it without taking on a new runtime, the orchestration and RAG stages included.</p>
     </div>
   </div>
 </section>
@@ -98,7 +98,7 @@
   </div>
   <p class="mt-8 font-mono text-[11.5px] leading-[1.7] tracking-[.04em] text-muted max-w-[70ch]">
     Throughput and deployment specifics are the client's to share, not mine. The personal-lab equivalents of every
-    moving part here — RAG bot, embeddings store, agent deliberation — run on my own hardware and are documented on
+    moving part here (RAG bot, embeddings store, agent deliberation) run on my own hardware and are documented on
     the <a href="/work/fintech-ai" class="text-accent hover:text-ink transition-colors">fintech-ai page</a>.
   </p>
 </section>

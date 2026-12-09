@@ -1,11 +1,22 @@
-// Lua 5.4 tokenizer + highlighter for the /playground editor. One pass over
-// the source, no regex backtracking over the whole input, never throws:
-// unterminated strings stop at the end of the line, unterminated long
-// strings/comments run to the end of the input.
+// Lunar tokenizer + highlighter for the /playground editor and the source
+// panels. Lunar is a typed superset of Lua 5.4, so this is a Lua tokenizer
+// that also knows Lunar's words, type annotations, generics, decorators,
+// template strings and the ?. ?? => operators. One pass over the source, no
+// regex backtracking over the whole input, never throws: unterminated
+// strings stop at the end of the line, unterminated long strings, comments
+// and templates run to the end of the input.
 
 const KEYWORDS = new Set(
-  "and break do else elseif end for function goto if in local not or repeat return then until while".split(" "),
+  (
+    "and break do else elseif end for function goto if in local not or repeat return then until while " +
+    // Lunar
+    "class interface enum type match with when import export from as is private protected public static " +
+    "readonly abstract extends implements constructor declare namespace async await new super get set"
+  ).split(" "),
 );
+// Lunar words that start a type: the name after them is a type.
+const TYPE_INTRO = new Set(["class", "interface", "enum", "type", "extends", "implements", "as", "is", "new"]);
+const TYPE_WORDS = new Set(["number", "string", "boolean", "any", "void", "unknown", "never", "table", "nil"]);
 const CONSTANTS = new Set(["nil", "true", "false"]);
 const BUILTINS = new Set(
   (
@@ -18,6 +29,8 @@ const BUILTINS = new Set(
 // token type -> CSS class (null = plain text)
 const CLASS = {
   keyword: "k",
+  type: "t",
+  decorator: "d",
   constant: "v",
   number: "n",
   string: "s",
@@ -36,8 +49,8 @@ const CLASS = {
 const IDENT = /[A-Za-z_][A-Za-z0-9_]*/y;
 const NUMBER = /0[xX][0-9a-fA-F]*(?:\.[0-9a-fA-F]*)?(?:[pP][+-]?\d+)?|(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/y;
 const SPACE = /[ \t\r\n\f\v]+/y;
-const OPS2 = new Set(["..", "==", "~=", "<=", ">=", "//", "<<", ">>", "::"]);
-const OPERATOR_CHARS = "+-*/%^#&~|<>=";
+const OPS2 = new Set(["..", "==", "~=", "<=", ">=", "//", "<<", ">>", "::", "=>", "?.", "??", "?["]);
+const OPERATOR_CHARS = "+-*/%^#&~|<>=?!";
 
 const isDigit = (c) => c >= 48 && c <= 57;
 const isIdentStart = (c) => (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95;
@@ -88,6 +101,8 @@ function scan(src, emit) {
   const n = src.length;
   let i = 0;
   let prev = ""; // text of the last significant (non-space, non-comment) token
+  let typeNext = false; // the next name is in a type position
+  let angle = 0; // depth of <...> type arguments being read
 
   while (i < n) {
     const c = src.charCodeAt(i);
@@ -126,6 +141,43 @@ function scan(src, emit) {
         prev = "str";
         continue;
       }
+    }
+
+    // template strings: `text ${expr} text`; the ${...} is interpolation
+    if (ch === "`") {
+      let seg = i;
+      let j = i + 1;
+      while (j < n && src[j] !== "`") {
+        if (src[j] === "$" && src[j + 1] === "{") {
+          if (j > seg) emit("string", seg, j);
+          let depth = 1;
+          let k = j + 2;
+          while (k < n && depth > 0) {
+            if (src[k] === "{") depth++;
+            else if (src[k] === "}") depth--;
+            k++;
+          }
+          emit("escape", j, k);
+          seg = j = k;
+          continue;
+        }
+        j++;
+      }
+      if (j < n) j++;
+      if (j > seg) emit("string", seg, j);
+      i = j;
+      prev = "str";
+      continue;
+    }
+
+    // decorators: @name
+    if (ch === "@" && isIdentStart(src.charCodeAt(i + 1))) {
+      IDENT.lastIndex = i + 1;
+      IDENT.test(src);
+      emit("decorator", i, IDENT.lastIndex);
+      i = IDENT.lastIndex;
+      prev = "name";
+      continue;
     }
 
     // quoted strings, escapes emitted separately
@@ -174,7 +226,11 @@ function scan(src, emit) {
       const end = IDENT.lastIndex;
       const word = src.slice(i, end);
       let type = "ident";
-      if (KEYWORDS.has(word)) type = "keyword";
+      // a type: after "name: ", inside <...>, or a type word or Capitalised
+      // name after a function type's => that is not itself called
+      const afterArrow = prev === "=>" && (TYPE_WORDS.has(word) || /^[A-Z]/.test(word)) && src[end] !== "(";
+      if ((typeNext || angle > 0 || afterArrow) && !KEYWORDS.has(word)) type = "type";
+      else if (KEYWORDS.has(word)) type = "keyword";
       else if (CONSTANTS.has(word)) type = "constant";
       else if (prev === ":") type = "method";
       else {
@@ -189,7 +245,11 @@ function scan(src, emit) {
       }
       emit(type, i, end);
       i = end;
-      prev = type === "keyword" ? word : "name";
+      prev = type === "keyword" ? word : type === "type" ? "type" : "name";
+      // after "class", "extends", "as" ... the next name is a type; a type
+      // followed by | & ? [] , or <...> keeps the type going
+      typeNext = type === "keyword" && TYPE_INTRO.has(word);
+      if (type === "type" && src[end] === "<") angle++;
       continue;
     }
 
@@ -206,18 +266,25 @@ function scan(src, emit) {
       emit(two === "::" ? "punct" : "operator", i, i + 2);
       i += 2;
       prev = two;
+      typeNext = false;
       continue;
     }
     if (OPERATOR_CHARS.includes(ch)) {
       emit("operator", i, i + 1);
       i++;
-      prev = ch;
+      if (ch === "<" && (prev === "type" || (prev === "name" && /[A-Za-z0-9_]/.test(src[i - 2] || "") && /^(?:[A-Z]|(?:number|string|boolean|any)\b)/.test(src.slice(i, i + 8)))))
+        angle = Math.max(angle, 1);
+      else if (ch === ">" && angle > 0) angle--;
+      typeNext = (prev === "type" || angle > 0) && (ch === "|" || ch === "&");
+      prev = ch === "?" && prev === "type" ? "type" : ch;
       continue;
     }
     if ("()[]{},;.:".includes(ch)) {
       emit("punct", i, i + 1);
       i++;
-      prev = ch;
+      // "name: Type" (a colon then a space) annotates; "obj:method" calls
+      typeNext = ch === ":" && (src[i] === " " || src[i] === "\t") ? true : ch === "," && angle > 0;
+      prev = ch === "]" && prev === "[" ? "type" : ch;
       continue;
     }
 

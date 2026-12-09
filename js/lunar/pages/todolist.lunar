@@ -1,0 +1,70 @@
+import { h } from "h"
+import { signal, effect } from "reactive"
+
+local (items, setItems) = signal<string[]>({ "wire up real mail relay", "swap gamedev slot images" })
+local (draft, setDraft) = signal<string>("")
+
+local function addItem(): void
+    local d = draft()
+    if d == "" then
+        return
+    end
+    setItems({ ...items(), d })
+    setDraft("")
+end
+
+local function removeAt(idx: number): void
+    local copy: string[] = {}
+    for j, w in ipairs(items()) do
+        if j ~= idx then
+            copy[#copy + 1] = w
+        end
+    end
+    setItems(copy)
+end
+
+local input = h("input", {
+    class = "field flex-1 !py-2.5",
+    placeholder = "new todo...",
+})
+dom.on(input, "input", function(e: DomEvent): void setDraft(e.target.value) end)
+dom.on(input, "keydown", function(e: DomEvent): void
+    if e.key == "Enter" then
+        addItem()
+    end
+end)
+-- Sync the .value PROPERTY (not the attribute), so clearing the draft
+-- after an add empties the live input.
+effect(function(): void input.value = draft() end)
+
+local list = h("ul", { class = "flex flex-col gap-1.5" })
+effect(function(): void
+    list.innerHTML = ""
+    for i, v in ipairs(items()) do
+        dom.append(list, h("li", {
+            class = "bg-paper border border-rule px-3 py-2 text-[13px] text-ink flex items-center gap-2 font-mono group",
+        },
+            h("span", { class = "text-accent text-[10px]" }, "▸"),
+            h("span", { class = "flex-1" }, v),
+            h("button", {
+                class = "opacity-50 group-hover:opacity-100 px-2 py-0.5 text-copper border border-transparent hover:border-copper text-[10px] font-mono uppercase tracking-wider transition-all",
+                title = "remove item",
+                onClick = function(): void removeAt(i) end,
+            }, "del")
+        ))
+    end
+end)
+
+local root = h("div", { class = "flex flex-col gap-4" },
+    h("div", { class = "label text-accent" }, "Todos · typed list signal + effect"),
+    h("div", { class = "flex flex-row gap-2" },
+        input,
+        h("button", { class = "btn btn-sm btn-ink", onClick = addItem }, "append")
+    ),
+    list,
+    h("div", { class = "mono-sm pt-3 border-t border-rule" }, function(): string
+        return `${#items()} item(s) in list`
+    end)
+)
+
+dom.mount(root, "#app")

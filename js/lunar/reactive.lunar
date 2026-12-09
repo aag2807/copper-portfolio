@@ -1,0 +1,62 @@
+-- Signals, effects and computed values: the whole reactivity system, about
+-- fifty lines. A signal remembers which effects read it and re-runs them
+-- when it changes. No virtual DOM: effects write to the DOM directly.
+
+type Effect = () => void
+
+local current: Effect? = nil
+-- strong references, so effects survive Lua's garbage collector
+local effects: Effect[] = {}
+
+-- signal returns a getter and a setter. Reading inside an effect subscribes
+-- it; setting a different value re-runs every subscriber.
+export function signal<T>(initial: T): (() => T, (value: T) => void)
+    local value: T = initial
+    local subs: table<Effect, boolean> = {}
+
+    local function get(): T
+        if current ~= nil then
+            subs[current] = true
+        end
+        return value
+    end
+
+    local function set(next: T): void
+        if next == value then
+            return
+        end
+        value = next
+        -- snapshot first: an effect that runs here may subscribe new ones
+        local queue: Effect[] = {}
+        for fn in pairs(subs) do
+            queue[#queue + 1] = fn
+        end
+        for _, fn in ipairs(queue) do
+            fn()
+        end
+    end
+
+    return get, set
+end
+
+-- effect runs fn now, and again whenever a signal it read changes.
+export function effect(fn: () => void): Effect
+    local function run(): void
+        local prev = current
+        current = run
+        fn()
+        current = prev
+    end
+    effects[#effects + 1] = run
+    run()
+    return run
+end
+
+-- computed is a read-only signal derived from others.
+export function computed<T>(fn: () => T): () => T
+    local (get, set) = signal<T?>(nil)
+    effect(function(): void
+        set(fn())
+    end)
+    return get as () => T
+end

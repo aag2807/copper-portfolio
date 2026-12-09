@@ -1,0 +1,91 @@
+-- An agent's tool loop, typed. The model is simulated (no network in a
+-- playground), but the shape is the real one: the model asks for a tool,
+-- the call is validated, a guardrail decides, a human approves anything
+-- that writes, and every step is logged.
+
+enum Risk
+    Read = "read"
+    Write = "write"
+end
+
+interface Tool
+    name: string
+    risk: Risk
+    run: (args: table<string, any>) => string
+end
+
+interface ToolCall
+    tool: string
+    args: table<string, any>
+end
+
+type Decision = "allow" | "needs-approval" | "deny"
+
+-- Tools the agent may use. A write never runs without approval.
+local tools: table<string, Tool> = {
+    search_docs = {
+        name = "search_docs", risk = Risk.Read,
+        run = function(args: table<string, any>): string
+            return `3 pages match "${args.query}"`
+        end,
+    },
+    update_page = {
+        name = "update_page", risk = Risk.Write,
+        run = function(args: table<string, any>): string
+            return `page ${args.id} updated`
+        end,
+    },
+}
+
+-- Validate what the model produced before anything runs.
+local function validate(call: ToolCall): (boolean, string)
+    local tool = tools[call.tool]
+    if tool == nil then
+        return false, `unknown tool '${call.tool}'`
+    end
+    if tool.risk == Risk.Write and type(call.args.id) ~= "number" then
+        return false, "update_page needs a numeric id"
+    end
+    return true, "ok"
+end
+
+local function guardrail(call: ToolCall): Decision
+    if tools[call.tool].risk == Risk.Write then
+        return "needs-approval"
+    end
+    return "allow"
+end
+
+-- The human in the loop: here, a policy that approves page 42 only.
+local function approve(call: ToolCall): boolean
+    return call.args.id == 42
+end
+
+-- What a model might ask for, including one bad call to recover from.
+local plan: ToolCall[] = {
+    { tool = "search_docs", args = { query = "refund policy" } },
+    { tool = "update_page", args = { id = "42" } },  -- wrong type: retried
+    { tool = "update_page", args = { id = 42 } },
+    { tool = "delete_site", args = {} },             -- not a tool: refused
+}
+
+local log: string[] = {}
+for step, call in ipairs(plan) do
+    local (ok, why) = validate(call)
+    if not ok then
+        table.insert(log, `${step}. ${call.tool}: rejected (${why}), asking the model to retry`)
+    else
+        local decision = guardrail(call)
+        if decision == "needs-approval" and not approve(call) then
+            table.insert(log, `${step}. ${call.tool}: blocked, approval denied`)
+        else
+            local suffix = decision == "needs-approval" and " (approved)" or ""
+            table.insert(log, `${step}. ${call.tool}: ${tools[call.tool].run(call.args)}${suffix}`)
+        end
+    end
+end
+
+for _, line in ipairs(log) do
+    print(line)
+end
+print(`${#log} steps, 0 unapproved writes`)

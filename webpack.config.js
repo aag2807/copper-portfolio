@@ -2,11 +2,14 @@ const path = require("path");
 const CopyPlugin = require("copy-webpack-plugin");
 
 module.exports = {
-	entry: "./js/main.js",
+	entry: {
+		"lua-framework": "./js/main.js",
+		// the playground's sandboxed run frame (public/sandbox.html)
+		"lua-sandbox": "./js/sandbox.js",
+	},
 	plugins: [
 		new CopyPlugin({
 			patterns: [
-				{ from: "js/lua", to: path.resolve(__dirname, "public/lua") },
 				// Self-hosted Lua engine: wasmoon would otherwise fetch it from unpkg.
 				{ from: "node_modules/wasmoon/dist/glue.wasm", to: path.resolve(__dirname, "public/framework") },
 			],
@@ -23,7 +26,7 @@ module.exports = {
 		},
 	},
 	output: {
-		filename: "lua-framework.js",
+		filename: "[name].js",
 		path: path.resolve(__dirname, "public/framework"),
 		clean: true,
 	},

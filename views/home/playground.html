@@ -1,79 +1,107 @@
-<div class="pt-8 pb-14 flex flex-col gap-6" data-lua-playground>
-  <div class="flex items-center gap-2 mono-sm tracking-[.1em]">
-    <a href="/workshop" class="hover:text-accent transition-colors">← Workshop</a>
-  </div>
-
+<div class="pt-10 pb-14 flex flex-col gap-6" data-lunar-playground>
   <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-4 lg:gap-12 items-end">
     <div>
-      <div class="eyebrow mb-4">Live demo · Lua on WASM</div>
-      <h1 class="h3">Lua playground</h1>
+      <div class="eyebrow mb-4">Live · the compiler runs in your browser</div>
+      <h1 class="h3">Lunar playground</h1>
     </div>
-    <p class="text-[15px] leading-[1.6] text-muted max-w-[56ch]">
-      This is Lua 5.4 compiled to WebAssembly, running in your browser. Edit the code and run it.
-      The presets are the real modules behind <a href="/counter" class="text-accent underline underline-offset-2 decoration-1 hover:text-ink">/counter</a>
-      and <a href="/todos" class="text-accent underline underline-offset-2 decoration-1 hover:text-ink">/todos</a>;
-      how the runtime works is on <a href="/work/web" class="text-accent underline underline-offset-2 decoration-1 hover:text-ink">/work/web</a>.
+    <p class="text-[15px] leading-[1.6] text-muted max-w-[58ch]">
+      <a href="https://github.com/aag2807/lunar" class="text-accent underline underline-offset-2 decoration-1 hover:text-ink">Lunar</a>
+      is Lua with types, a language and compiler I wrote in Go. Here it runs as WebAssembly in a worker thread
+      and checks your code on every keystroke. Names complete as you type (or press
+      <kbd class="pg-kbd-inline">Ctrl Space</kbd>), a call shows its parameters, and hovering a name shows its type.
+      Run sends the Lua it emits to Lua 5.4, also in WebAssembly.
     </p>
   </div>
 
-  <section class="rule-grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+  <section class="pg-shell rule-grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
     <!-- Editor -->
     <div class="flex flex-col min-w-0">
-      <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-rule">
-        <div class="pg-presets" role="group" aria-label="Presets">
-          <button type="button" class="pg-preset" data-pg-preset="counter" aria-pressed="true">Counter</button>
-          <button type="button" class="pg-preset" data-pg-preset="todos" aria-pressed="false">Todos</button>
-          <button type="button" class="pg-preset" data-pg-preset="hello" aria-pressed="false">Hello, Lua</button>
-          <button type="button" class="pg-preset" data-pg-preset="ledger" aria-pressed="false">Ledger</button>
+      <div class="pg-toolbar">
+        <label class="pg-select-wrap">
+          <span class="sr-only">Example</span>
+          <select class="pg-select" data-pg-example aria-label="Example"></select>
+        </label>
+        <div class="pg-seg" role="group" aria-label="Lua version to emit">
+          <button type="button" class="pg-seg-btn" data-pg-target="lua54" aria-pressed="true">Lua 5.4</button>
+          <button type="button" class="pg-seg-btn" data-pg-target="lua53" aria-pressed="false">5.3</button>
         </div>
-        <div class="flex items-center gap-2">
-          <button type="button" class="btn btn-sm btn-ghost !py-2.5" data-pg-reset title="Restore the original example">Reset example</button>
+        <div class="flex items-center gap-1.5 ml-auto">
+          <button type="button" class="btn btn-sm btn-ghost !py-2.5" data-pg-share title="Copy a link to this code">Share</button>
+          <button type="button" class="btn btn-sm btn-ghost !py-2.5 hidden sm:inline-flex" data-pg-reset title="Restore the original example">Reset</button>
           <button type="button" class="btn btn-sm btn-ink !py-2.5" data-pg-run title="Run (Ctrl+Enter)">Run <span class="pg-kbd">Ctrl ↵</span></button>
         </div>
       </div>
       <div class="pg-editor">
         <div class="pg-band" data-pg-band aria-hidden="true"></div>
         <div class="pg-band pg-band-err" data-pg-errband aria-hidden="true" hidden></div>
+        <div class="pg-band pg-band-link" data-pg-linkband aria-hidden="true" hidden></div>
         <pre class="pg-gutter" data-pg-gutter aria-hidden="true">1</pre>
         <div class="pg-code">
-          <pre class="pg-hl" aria-hidden="true"><code data-pg-hl><span class="c">-- loading the Lua engine…</span></code></pre>
+          <pre class="pg-hl" aria-hidden="true"><code data-pg-hl><span class="c">-- loading…</span></code></pre>
+          <div class="pg-marks" data-pg-marks aria-hidden="true"></div>
           <textarea class="pg-src" data-pg-editor spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off"
-            aria-label="Lua source" aria-describedby="pg-help" disabled>-- loading the Lua engine…</textarea>
+            role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="pg-complete"
+            aria-label="Lunar source" aria-describedby="pg-help" disabled>-- loading…</textarea>
         </div>
+        <div class="pg-tip" data-pg-tip role="tooltip" hidden></div>
+        <div class="pg-sig" data-pg-sig role="status" aria-live="polite" hidden></div>
+        <ul class="pg-complete" id="pg-complete" data-pg-complete role="listbox" aria-label="Completions" hidden></ul>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5 border-t border-rule mono-sm">
-        <span><span data-pg-file>pages/counter.lua</span> · <span data-pg-saved>Unmodified</span></span>
-        <span id="pg-help">Tab indents · Esc then Tab leaves the editor</span>
+      <div class="pg-statusbar">
+        <span><span>main.lunar</span> · <span data-pg-saved>Unmodified</span></span>
+        <span data-pg-compiled aria-live="polite">Loading the Lunar compiler…</span>
       </div>
     </div>
 
-    <!-- Preview + console -->
+    <!-- Output -->
     <div class="flex flex-col min-w-0">
-      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3.5 border-b border-rule label">
-        <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span>Preview</span>
-        <span class="normal-case tracking-[.06em]" data-pg-status aria-live="polite">Loading the engine…</span>
+      <div class="pg-tabs" role="tablist" aria-label="Output">
+        <button type="button" class="pg-tab" role="tab" id="pg-tab-run" aria-controls="pg-panel-run" aria-selected="true" data-pg-tab="run">Run</button>
+        <button type="button" class="pg-tab" role="tab" id="pg-tab-lua" aria-controls="pg-panel-lua" aria-selected="false" tabindex="-1" data-pg-tab="lua">.lua</button>
+        <button type="button" class="pg-tab" role="tab" id="pg-tab-problems" aria-controls="pg-panel-problems" aria-selected="false" tabindex="-1" data-pg-tab="problems">Problems <span class="pg-count" data-pg-problem-count hidden></span></button>
+        <span class="pg-tabs-status" data-pg-status aria-live="polite">Loading the engine…</span>
       </div>
-      <div id="sandbox" class="pg-sandbox font-mono"></div>
-      <div class="flex items-center justify-between gap-4 px-5 py-3 border-y border-rule label">
-        <span>Console</span>
-        <button type="button" class="normal-case tracking-[.06em] hover:text-accent transition-colors" data-pg-clear>Clear</button>
+
+      <div class="pg-panel flex flex-col" id="pg-panel-run" role="tabpanel" aria-labelledby="pg-tab-run" data-pg-panel="run">
+        <div id="sandbox" class="pg-sandbox font-mono"></div>
+        <div class="flex items-center justify-between gap-4 px-5 py-3 border-y border-rule label">
+          <span>Console</span>
+          <button type="button" class="normal-case tracking-[.06em] hover:text-accent transition-colors" data-pg-clear>Clear</button>
+        </div>
+        <div class="pg-console" data-pg-console role="log" aria-label="Console output"></div>
       </div>
-      <div class="pg-console" data-pg-console role="log" aria-label="Console output"></div>
+
+      <div class="pg-panel" id="pg-panel-lua" role="tabpanel" aria-labelledby="pg-tab-lua" data-pg-panel="lua" hidden>
+        <div class="pg-lua-wrap">
+          <pre class="pg-lua-gutter" data-pg-lua-gutter aria-hidden="true"></pre>
+          <pre class="pg-lua"><code data-pg-lua></code></pre>
+        </div>
+        <p class="pg-panel-note">Point at a Lua line to light up the Lunar line it came from. Types are erased; what is left is plain Lua.</p>
+      </div>
+
+      <div class="pg-panel" id="pg-panel-problems" role="tabpanel" aria-labelledby="pg-tab-problems" data-pg-panel="problems" hidden>
+        <ul class="pg-problems" data-pg-problems></ul>
+      </div>
     </div>
   </section>
 
+  <div class="flex flex-wrap justify-between gap-x-6 gap-y-1 mono-sm" id="pg-help">
+    <span>Tab indents · Esc then Tab leaves the editor · Ctrl Space completes · Ctrl Shift Space shows parameters · Ctrl ↵ runs</span>
+    <span>Edits are saved in this browser</span>
+  </div>
+
   <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10 pt-2">
     <div class="ruled">
-      <div class="label mb-2.5">A fresh engine per run</div>
-      <p class="text-[14px] leading-[1.6] text-muted">Every Run closes the previous Lua state and boots a new one with <code class="ic">h.lua</code> and <code class="ic">reactive.lua</code> already mounted, so <code class="ic">require</code> works as it does on the site.</p>
+      <div class="label mb-2.5">Same compiler as the CLI</div>
+      <p class="text-[14px] leading-[1.6] text-muted">It is built from the same Go packages as the <code class="ic">lunar</code> CLI, compiled with <code class="ic">GOOS=js GOARCH=wasm</code>. A parity test in the Lunar repo checks that both emit byte-identical Lua for every feature example.</p>
     </div>
     <div class="ruled">
-      <div class="label mb-2.5">Loops are stopped</div>
-      <p class="text-[14px] leading-[1.6] text-muted">A <code class="ic">debug.sethook</code> count hook stops top-level code after 20 million instructions; click handlers get 1.5 s each. Try <code class="ic">while true do end</code>.</p>
+      <div class="label mb-2.5">Typed against the site</div>
+      <p class="text-[14px] leading-[1.6] text-muted">The checker is given this site's <code class="ic">h.lunar</code>, <code class="ic">reactive.lunar</code> and the <code class="ic">dom</code> bridge's declarations, so the Counter and Todo examples are checked exactly as the build checks <a href="/counter" class="text-accent hover:text-ink">/counter</a> and <a href="/todos" class="text-accent hover:text-ink">/todos</a>.</p>
     </div>
     <div class="ruled">
-      <div class="label mb-2.5">The same bridge</div>
-      <p class="text-[14px] leading-[1.6] text-muted"><code class="ic">dom.mount(root, "#app")</code> lands in the preview pane, so the counter and todo modules run here unmodified. The runner is <a href="/static/lua/pages/playground.lua" class="text-accent hover:text-ink">pages/playground.lua</a>.</p>
+      <div class="label mb-2.5">Runs are fenced</div>
+      <p class="text-[14px] leading-[1.6] text-muted">Programs run in a sandboxed frame with its own origin, so a shared link can't reach this site's cookies or pages. Every run gets a fresh Lua state; top-level code stops after 20 million instructions, click handlers after 1.5 s each. Try <code class="ic">while true do end</code>. The runner is <a href="/static/lua/pages/playground.lua" class="text-accent hover:text-ink">pages/playground.lua</a>.</p>
     </div>
   </div>
 </div>

@@ -2,13 +2,13 @@
   <div class="flex items-center gap-2 mono-sm tracking-[.1em]">
     <a href="/workshop" class="hover:text-accent transition-colors">← Workshop</a>
   </div>
-  <h1 class="h3">Reactive counter, in Lua on WASM</h1>
+  <h1 class="h3">Reactive counter, in Lunar on WASM</h1>
 
   <section class="rule-grid grid-cols-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
     <!-- Mount target -->
-    <div class="flex flex-col">
+    <div class="flex flex-col min-w-0">
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3.5 border-b border-rule label">
-        <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-accent"></span>Running now · pages/counter.lua</span>
+        <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-accent"></span>Running now · compiled from pages/counter.lunar</span>
         <span class="normal-case tracking-[.06em]">data-lua-module="pages/counter"</span>
       </div>
       <div class="p-8 min-h-[300px] flex items-center justify-center">
@@ -17,45 +17,16 @@
     </div>
 
     <!-- Source -->
-    <div class="flex flex-col">
+    <div class="flex flex-col min-w-0">
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3.5 border-b border-rule label">
-        <span>Source</span>
-        <a href="/static/lua/pages/counter.lua" class="normal-case tracking-[.06em] hover:text-accent transition-colors">public/lua/pages/counter.lua, verbatim →</a>
+        <span>Source · Lunar</span>
+        <a href="/static/lunar/pages/counter.lunar" class="normal-case tracking-[.06em] hover:text-accent transition-colors">pages/counter.lunar, <span data-lunar-source-range="pages/counter.lunar">verbatim</span> →</a>
       </div>
-      <pre class="code code-sm flex-1"><span class="k">local</span> h = require(<span class="s">"h"</span>).h
-<span class="k">local</span> reactive = require(<span class="s">"reactive"</span>)
-
-<span class="k">local</span> count, setCount = reactive.signal(<span class="n">0</span>)
-
-<span class="k">local</span> root = h(<span class="s">"div"</span>, { class = <span class="s">"flex flex-col gap-4 items-start"</span> },
-    h(<span class="s">"div"</span>, { class = <span class="s">"label text-accent"</span> }, <span class="s">"Counter · one Lua signal"</span>),
-    h(<span class="s">"p"</span>, { class = <span class="s">"text-[38px] font-sans font-semibold text-ink tracking-[-.03em] leading-none"</span> }, <span class="k">function</span>()
-        <span class="k">return</span> <span class="s">"count = "</span> .. count()
-    <span class="k">end</span>),
-    h(<span class="s">"div"</span>, { class = <span class="s">"flex flex-row gap-2 pt-2"</span> },
-        h(<span class="s">"button"</span>, {
-            class = <span class="s">"btn btn-sm btn-outline"</span>,
-            onClick = <span class="k">function</span>() setCount(count() - <span class="n">1</span>) <span class="k">end</span>,
-        }, <span class="s">"decrement"</span>),
-        h(<span class="s">"button"</span>, {
-            class = <span class="s">"btn btn-sm btn-ink"</span>,
-            onClick = <span class="k">function</span>() setCount(count() + <span class="n">1</span>) <span class="k">end</span>,
-        }, <span class="s">"increment"</span>),
-        h(<span class="s">"button"</span>, {
-            class = <span class="s">"btn btn-sm btn-ghost"</span>,
-            onClick = <span class="k">function</span>() setCount(<span class="n">0</span>) <span class="k">end</span>,
-        }, <span class="s">"reset"</span>)
-    ),
-    h(<span class="s">"div"</span>, { class = <span class="s">"mono-sm pt-4 border-t border-rule w-full"</span> }, <span class="k">function</span>()
-        <span class="k">return</span> <span class="s">"signal updated "</span> .. count() .. <span class="s">" time(s) this session"</span>
-    <span class="k">end</span>)
-)
-
-dom.mount(root, <span class="s">"#app"</span>)</pre>
+      <pre class="code code-sm flex-1 max-h-[640px]" data-lunar-source="pages/counter.lunar">-- loading pages/counter.lunar…</pre>
       <p class="px-5 py-4 border-t border-rule text-[14px] leading-[1.55] text-muted">
-        The exact module running on the left. One signal, three handlers; each text closure re-runs whenever <code class="ic">count</code> changes, with no virtual DOM diff.
+        The module running on the left, fetched as written. <code class="ic">signal&lt;number&gt;</code> is checked at build time, then erased: the browser runs the Lua the compiler emitted. Each text closure re-runs when <code class="ic">count</code> changes, with no virtual DOM diff.
       </p>
-      <a href="/playground" class="px-5 py-3.5 border-t border-rule mono-sm tracking-[.1em] text-accent hover:text-ink transition-colors">Edit and run this code →</a>
+      <a href="/playground" class="px-5 py-3.5 border-t border-rule mono-sm tracking-[.1em] text-accent hover:text-ink transition-colors">Edit, type-check and run this code →</a>
     </div>
   </section>
 </div>

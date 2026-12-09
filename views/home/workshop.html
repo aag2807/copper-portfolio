@@ -11,36 +11,36 @@
 </section>
 
 <!-- Featured live demo -->
-<section class="border border-rule bg-card mt-11 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+<section class="island border border-rule bg-card mt-11 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
   <div class="p-7 lg:p-[34px_30px] flex flex-col">
     <div class="label text-accent">Featured · live demo</div>
-    <h2 class="mt-[18px] text-[32px] leading-[1.12] tracking-[-.03em] font-semibold max-w-[22ch]">Counter demo, driven by Lua in WASM</h2>
+    <h2 class="mt-[18px] text-[32px] leading-[1.12] tracking-[-.03em] font-semibold max-w-[22ch]">Lunar playground: my compiler, running in your browser</h2>
     <p class="mt-4 text-[16px] leading-[1.6] text-muted max-w-[44ch]">
-      Click state held in a Lua signal, DOM updated through a hyperscript helper. Roughly the smallest honest proof
-      that the runtime works.
+      Lunar is the typed Lua I designed and wrote in Go. Its compiler is built to WebAssembly and checks code as you
+      type: errors, hover types, completion, the Lua it emits. The site's own demos, like the counter here, are written in it.
     </p>
     <div class="flex flex-wrap gap-2.5 mt-auto pt-7">
-      <a href="/counter" class="btn btn-sm btn-ink">Run demo</a>
-      <a href="/todos" class="btn btn-sm btn-ghost">Todos demo →</a>
-      <a href="https://github.com/aag2807/copper-portfolio" target="_blank" rel="noreferrer" class="btn btn-sm btn-ghost">Read source →</a>
+      <a href="/playground" class="btn btn-sm btn-ink">Open the playground</a>
+      <a href="/counter" class="btn btn-sm btn-ghost">Counter demo →</a>
+      <a href="https://github.com/aag2807/lunar" target="_blank" rel="noreferrer" class="btn btn-sm btn-ghost">Lunar source →</a>
     </div>
   </div>
-  <pre class="code code-sm border-t lg:border-t-0 lg:border-l border-rule"><span class="c">-- pages/counter.lua (abridged)</span>
-<span class="k">local</span> h = require(<span class="s">"h"</span>).h
-<span class="k">local</span> reactive = require(<span class="s">"reactive"</span>)
+  <pre class="code code-sm border-t lg:border-t-0 lg:border-l border-rule"><span class="c">-- pages/counter.lunar (abridged)</span>
+<span class="k">import</span> { h } <span class="k">from</span> <span class="s">"h"</span>
+<span class="k">import</span> { signal } <span class="k">from</span> <span class="s">"reactive"</span>
 
-<span class="k">local</span> count, setCount = reactive.signal(<span class="n">0</span>)
+<span class="k">local</span> (count, setCount) <span class="o">=</span> signal<span class="o">&lt;</span><span class="t">number</span><span class="o">&gt;</span>(<span class="n">0</span>)
 
-<span class="k">local</span> root = h(<span class="s">"div"</span>, {},
-    h(<span class="s">"p"</span>, {}, <span class="k">function</span>()
-        <span class="k">return</span> <span class="s">"count = "</span> .. count()
+<span class="k">local</span> root <span class="o">=</span> <span class="f">h</span>(<span class="s">"div"</span>, {},
+    <span class="f">h</span>(<span class="s">"p"</span>, {}, <span class="k">function</span>(): <span class="t">string</span>
+        <span class="k">return</span> <span class="s">`count = </span><span class="e">${count()}</span><span class="s">`</span>
     <span class="k">end</span>),
-    h(<span class="s">"button"</span>, {
-        onClick = <span class="k">function</span>() setCount(count() + <span class="n">1</span>) <span class="k">end</span>,
+    <span class="f">h</span>(<span class="s">"button"</span>, {
+        onClick <span class="o">=</span> <span class="k">function</span>(): <span class="t">void</span> <span class="f">setCount</span>(<span class="f">count</span>() <span class="o">+</span> <span class="n">1</span>) <span class="k">end</span>,
     }, <span class="s">"increment"</span>)
 )
 
-dom.mount(root, <span class="s">"#app"</span>)</pre>
+<span class="b">dom</span>.<span class="f">mount</span>(root, <span class="s">"#app"</span>)</pre>
 </section>
 
 <!-- Two more live demos -->
@@ -48,14 +48,14 @@ dom.mount(root, <span class="s">"#app"</span>)</pre>
   <a href="/reconcile" class="p-7 lg:p-[30px] flex flex-col gap-3 group">
     <div class="flex items-center justify-between gap-3 label"><span class="text-accent">Live demo · Payments</span><span class="st-live">Live</span></div>
     <div class="text-[24px] leading-[1.15] tracking-[-.02em] font-semibold mt-1.5">Reconciliation checker</div>
-    <p class="text-[14.5px] leading-[1.55] text-muted max-w-[52ch]">A ledger matched against a provider settlement report, by reference, in Lua. Six planted discrepancies, each caught with a reason; edit an amount and the verdicts re-run live.</p>
+    <p class="text-[14.5px] leading-[1.55] text-muted max-w-[52ch]">A ledger matched against a provider settlement report, by reference, in typed Lunar. Six planted discrepancies, each caught with a reason; edit an amount and the verdicts re-run live.</p>
     <span class="btn btn-sm btn-ink self-start mt-auto group-hover:bg-accent group-hover:border-accent">Run demo →</span>
   </a>
-  <a href="/playground" class="p-7 lg:p-[30px] flex flex-col gap-3 group">
-    <div class="flex items-center justify-between gap-3 label"><span class="text-accent">Live demo · Lua on WASM</span><span class="st-live">Live</span></div>
-    <div class="text-[24px] leading-[1.15] tracking-[-.02em] font-semibold mt-1.5">Lua playground</div>
-    <p class="text-[14.5px] leading-[1.55] text-muted max-w-[52ch]">Edit and run Lua 5.4 in the browser: live DOM preview, console, a fresh engine per run and an instruction-limit guard. The counter and todo modules run in it unmodified.</p>
-    <span class="btn btn-sm btn-ink self-start mt-auto group-hover:bg-accent group-hover:border-accent">Open playground →</span>
+  <a href="/todos" class="p-7 lg:p-[30px] flex flex-col gap-3 group">
+    <div class="flex items-center justify-between gap-3 label"><span class="text-accent">Live demo · Lunar on WASM</span><span class="st-live">Live</span></div>
+    <div class="text-[24px] leading-[1.15] tracking-[-.02em] font-semibold mt-1.5">Todo list, typed</div>
+    <p class="text-[14.5px] leading-[1.55] text-muted max-w-[52ch]">A typed signal of strings, an effect that re-renders the list, and handlers typed against the DOM bridge's declarations. Compiled from Lunar, running on Lua 5.4 in WebAssembly.</p>
+    <span class="btn btn-sm btn-ink self-start mt-auto group-hover:bg-accent group-hover:border-accent">Run demo →</span>
   </a>
 </section>
 
@@ -71,7 +71,7 @@ dom.mount(root, <span class="s">"#app"</span>)</pre>
 <section class="rule-grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 mt-4">
   <!-- FINTECH -->
   <a href="/projects/llm-gateway" class="p-6 pb-7 flex flex-col gap-3 min-h-[250px]">
-    <div class="flex items-center justify-between gap-3 label"><span>Fintech</span><span class="st-live">Active</span></div>
+    <div class="flex items-center justify-between gap-3 label"><span>Fintech</span><span class="st-off">Ended 2025</span></div>
     <div class="text-[22px] leading-[1.15] tracking-[-.02em] font-semibold mt-1.5">On-prem LLM gateway</div>
     <div class="text-[14.5px] leading-[1.55] text-muted">Freelance engagement for a bank: multi-provider routing, RAG pipelines, multi-agent orchestration, zero data egress. Case study →</div>
     <div class="mt-auto pt-4 label tracking-[.1em]">c# · .net · rag · multi-agent</div>
@@ -79,14 +79,14 @@ dom.mount(root, <span class="s">"#app"</span>)</pre>
   <a href="/projects/payment-gateways" class="p-6 pb-7 flex flex-col gap-3 min-h-[250px]">
     <div class="flex items-center justify-between gap-3 label"><span>Fintech</span><span class="st-live">Shipped</span></div>
     <div class="text-[22px] leading-[1.15] tracking-[-.02em] font-semibold mt-1.5">Payment gateway rails</div>
-    <div class="text-[14.5px] leading-[1.55] text-muted">At ATL Software: 60+ third-party payment providers behind one checkout — adapters, transaction state machine, fraud pipeline. Contributed to a measured +15% conversion. Case study →</div>
+    <div class="text-[14.5px] leading-[1.55] text-muted">At ATL Software: 60+ third-party payment providers behind one checkout: adapters, transaction state machine, fraud pipeline. Contributed to a measured +15% conversion. Case study →</div>
     <div class="mt-auto pt-4 label tracking-[.1em]">angular · .net · 60+ providers</div>
   </a>
 
   <a href="/reconcile" class="p-6 pb-7 flex flex-col gap-3 min-h-[250px]">
     <div class="flex items-center justify-between gap-3 label"><span>Fintech</span><span class="st-live">Live demo</span></div>
     <div class="text-[22px] leading-[1.15] tracking-[-.02em] font-semibold mt-1.5">Reconciliation checker</div>
-    <div class="text-[14.5px] leading-[1.55] text-muted">Ledger vs provider settlement report, matched by reference in browser-side Lua. Integer cents, one verdict and reason per reference, editable sample data. Run it →</div>
+    <div class="text-[14.5px] leading-[1.55] text-muted">Ledger vs provider settlement report, matched by reference in typed Lunar, running as Lua in the browser. Integer cents, one verdict and reason per reference, editable sample data. Run it →</div>
     <div class="mt-auto pt-4 label tracking-[.1em]">lua · integer cents · reconciliation</div>
   </a>
 
@@ -100,7 +100,7 @@ dom.mount(root, <span class="s">"#app"</span>)</pre>
   <a href="https://github.com/aag2807/lunar" target="_blank" rel="noreferrer" class="p-6 pb-7 flex flex-col gap-3 min-h-[250px]">
     <div class="flex items-center justify-between gap-3 label"><span>Systems</span><span class="st-live">Active</span></div>
     <div class="text-[22px] leading-[1.15] tracking-[-.02em] font-semibold mt-1.5">Lunar</div>
-    <div class="text-[14.5px] leading-[1.55] text-muted">Statically-typed superset of Lua: compiler, LSP, bundler, and test framework, all in Go. TypeScript-for-Lua, end to end. Source →</div>
+    <div class="text-[14.5px] leading-[1.55] text-muted">Statically-typed superset of Lua: compiler, LSP, bundler and test framework, all in Go, now also built to WebAssembly. TypeScript-for-Lua, end to end. Source →</div>
     <div class="mt-auto pt-4 label tracking-[.1em]">go · compiler · lsp · bundler</div>
   </a>
   <a href="/work/systems" class="p-6 pb-7 flex flex-col gap-3 min-h-[250px]">
@@ -126,13 +126,13 @@ dom.mount(root, <span class="s">"#app"</span>)</pre>
   <a href="/work/fintech-ai" class="p-6 pb-7 flex flex-col gap-3 min-h-[250px]">
     <div class="flex items-center justify-between gap-3 label"><span>AI lab</span><span class="st-live">Active</span></div>
     <div class="text-[22px] leading-[1.15] tracking-[-.02em] font-semibold mt-1.5">Doc OCR Indexer</div>
-    <div class="text-[14.5px] leading-[1.55] text-muted">OCR pipeline that hands raw text to a local LLM for classification and field extraction — dates, parties, totals — into a searchable store.</div>
+    <div class="text-[14.5px] leading-[1.55] text-muted">OCR pipeline that hands raw text to a local LLM for classification and field extraction (dates, parties, totals) into a searchable store.</div>
     <div class="mt-auto pt-4 label tracking-[.1em]">python · ollama · mxbai-embed-large</div>
   </a>
   <a href="/work/fintech-ai" class="p-6 pb-7 flex flex-col gap-3 min-h-[250px]">
     <div class="flex items-center justify-between gap-3 label"><span>AI lab</span><span class="st-live">Active</span></div>
     <div class="text-[22px] leading-[1.15] tracking-[-.02em] font-semibold mt-1.5">RAG Retrieval Bot</div>
-    <div class="text-[14.5px] leading-[1.55] text-muted">Retrieval-augmented chat, end to end. Embed, store, kNN, stitch top chunks into the prompt — every stage wired by hand, no framework.</div>
+    <div class="text-[14.5px] leading-[1.55] text-muted">Retrieval-augmented chat, end to end. Embed, store, kNN, stitch top chunks into the prompt. Every stage wired by hand, no framework.</div>
     <div class="mt-auto pt-4 label tracking-[.1em]">python · sqlite-vec · ollama</div>
   </a>
   <a href="/work/fintech-ai" class="p-6 pb-7 flex flex-col gap-3 min-h-[250px]">
@@ -146,14 +146,14 @@ dom.mount(root, <span class="s">"#app"</span>)</pre>
   <a href="/work/web" class="p-6 pb-7 flex flex-col gap-3 min-h-[250px]">
     <div class="flex items-center justify-between gap-3 label"><span>Web</span><span class="st-live">Live</span></div>
     <div class="text-[22px] leading-[1.15] tracking-[-.02em] font-semibold mt-1.5">wasmoon-bridge</div>
-    <div class="text-[14.5px] leading-[1.55] text-muted">Browser-side Lua runtime, mounted per route. Signals + hyperscript in a ~120-line Lua library; pages without a module ship zero wasmoon. Powers this site.</div>
-    <div class="mt-auto pt-4 label tracking-[.1em]">lua 5.4 → wasm · signals</div>
+    <div class="text-[14.5px] leading-[1.55] text-muted">Browser-side runtime, mounted per route: pages written in Lunar, compiled to Lua, run on wasmoon. Typed signals and hyperscript; pages without a module ship zero wasmoon. Powers this site.</div>
+    <div class="mt-auto pt-4 label tracking-[.1em]">lunar → lua 5.4 → wasm · signals</div>
   </a>
   <a href="/playground" class="p-6 pb-7 flex flex-col gap-3 min-h-[250px]">
     <div class="flex items-center justify-between gap-3 label"><span>Web</span><span class="st-live">Live demo</span></div>
-    <div class="text-[22px] leading-[1.15] tracking-[-.02em] font-semibold mt-1.5">Lua playground</div>
-    <div class="text-[14.5px] leading-[1.55] text-muted">An editor, preview and console over the same wasmoon runtime. Fresh engine per run, count-hook loop guard, per-preset drafts kept in the browser. Open it →</div>
-    <div class="mt-auto pt-4 label tracking-[.1em]">lua 5.4 · wasm · debug.sethook</div>
+    <div class="text-[22px] leading-[1.15] tracking-[-.02em] font-semibold mt-1.5">Lunar playground</div>
+    <div class="text-[14.5px] leading-[1.55] text-muted">The Lunar compiler as WebAssembly, in a worker: errors as you type, hover types, completion, the emitted Lua line by line, share links, and a fenced Lua 5.4 engine to run it. Open it →</div>
+    <div class="mt-auto pt-4 label tracking-[.1em]">go → wasm · worker · lua 5.4</div>
   </a>
   <a href="/work/web" class="p-6 pb-7 flex flex-col gap-3 min-h-[250px]">
     <div class="flex items-center justify-between gap-3 label"><span>Web</span><span class="st-live">Shipped</span></div>
@@ -184,7 +184,7 @@ dom.mount(root, <span class="s">"#app"</span>)</pre>
   <a href="/work/gamedev" class="p-6 pb-7 flex flex-col gap-3 min-h-[250px]">
     <div class="flex items-center justify-between gap-3 label"><span>Gamedev</span><span class="st-off">Research</span></div>
     <div class="text-[22px] leading-[1.15] tracking-[-.02em] font-semibold mt-1.5">BSP Renderer + Unity Shooter</div>
-    <div class="text-[14.5px] leading-[1.55] text-muted">From-scratch BSP renderer in C — tree construction, polygon splitting, painter's-order traversal — plus a Unity shooter prototype on the C# side.</div>
+    <div class="text-[14.5px] leading-[1.55] text-muted">From-scratch BSP renderer in C (tree construction, polygon splitting, painter's-order traversal), plus a Unity shooter prototype on the C# side.</div>
     <div class="mt-auto pt-4 label tracking-[.1em]">c · unity · bsp</div>
   </a>
 
@@ -192,7 +192,7 @@ dom.mount(root, <span class="s">"#app"</span>)</pre>
   <div class="p-6 pb-7 flex flex-col gap-3 min-h-[250px]">
     <div class="flex items-center justify-between gap-3 label"><span>Tooling</span><span class="st-live">Active</span></div>
     <div class="text-[22px] leading-[1.15] tracking-[-.02em] font-semibold mt-1.5">AI CLI Skills System</div>
-    <div class="text-[14.5px] leading-[1.55] text-muted">Reusable SKILL.md playbooks for Angular, .NET, and React work inside AI coding CLIs — bash + markdown, versioned with the projects that use them.</div>
+    <div class="text-[14.5px] leading-[1.55] text-muted">Reusable SKILL.md playbooks for Angular, .NET, and React work inside AI coding CLIs: bash + markdown, versioned with the projects that use them.</div>
     <div class="mt-auto pt-4 label tracking-[.1em]">bash · markdown · skill.md</div>
   </div>
   <!-- fillers: 19 entries leave one empty cell at 2 columns, two at 3 -->

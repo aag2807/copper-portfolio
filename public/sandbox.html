@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- The playground's run frame (js/sandbox.js). Loaded only as
+     <iframe sandbox="allow-scripts">: an opaque origin, so programs from share
+     links can't reach the site's cookies, storage or pages. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Lunar playground: program output</title>
+<link rel="stylesheet" href="/static/app.css" />
+<style>
+  html, body { background: transparent !important; margin: 0; min-height: 0; }
+  body { padding: 28px; font-family: var(--font-mono); color: var(--color-ink); }
+  #app { display: flex; flex-direction: column; }
+  #app > * { width: 100%; max-width: 30rem; }
+  @media (max-width: 639px) { body { padding: 20px; } }
+</style>
+</head>
+<body>
+  <div id="app"></div>
+  <script src="/static/framework/lua-sandbox.js"></script>
+</body>
+</html>

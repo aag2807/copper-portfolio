@@ -1,0 +1,33 @@
+-- This one does not compile, on purpose. Each mistake below is caught
+-- before any Lua runs: hover the red underlines, or open Problems.
+
+interface Invoice
+    id: string
+    cents: number
+    paid: boolean
+end
+
+-- 1. a field of the wrong type
+local a: Invoice = { id = "INV-1", cents = "12.00", paid = false }
+
+-- 2. a misspelt field (Lunar suggests the right one)
+local b: Invoice = { id = "INV-2", cents = 1200, payd = true }
+
+-- 3. a missing field
+local c: Invoice = { id = "INV-3", cents = 900 }
+
+-- 4. calling a function with the wrong argument
+local function total(xs: Invoice[]): number
+    local sum = 0
+    for _, x in ipairs(xs) do
+        sum = sum + x.cents
+    end
+    return sum
+end
+print(total("not a list"))
+
+-- 5. a string literal type
+type Currency = "USD" | "EUR"
+local currency: Currency = "GBP"
+
+-- Fix them one by one and watch the .lua tab fill in.

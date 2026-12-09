@@ -1,35 +1,50 @@
-<!-- Hero: positioning, proof, next step. Availability sits beside it. -->
-<section class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-8 lg:gap-14 pt-9 pb-9 lg:pt-14 lg:pb-12">
+<!-- Hero: the hands (creation.js), then positioning, proof and next step. -->
+<section class="pt-7 lg:pt-10" aria-labelledby="hero-title">
+  <div class="eyebrow flex items-center gap-2.5 mb-4">
+    <span class="w-[7px] h-[7px] rounded-full bg-accent inline-block shrink-0"></span>
+    <span>Alvaro Guzman · AI engineer<span class="hidden sm:inline"> · Santo Domingo, DO · UTC−4</span></span>
+  </div>
+
+  <figure class="creation" data-creation role="img"
+    aria-label="The hands from Michelangelo's Creation of Adam in text characters: a human hand drawn in shading glyphs reaches toward a machine hand made of streaming code, with a spark in the gap between them.">
+    <canvas aria-hidden="true"></canvas>
+    <figcaption class="creation-credit">
+      <span class="creation-hint" aria-hidden="true">move across the hands, then point at the gap ·</span>
+      Hands after Michelangelo, <cite>The Creation of Adam</cite>, c. 1512.
+    </figcaption>
+  </figure>
+</section>
+
+<section class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-8 lg:gap-14 pt-6 pb-9 lg:pt-8 lg:pb-12">
   <div>
-    <div class="eyebrow flex items-center gap-2.5 mb-5 lg:mb-7">
-      <span class="w-[7px] h-[7px] rounded-full bg-accent inline-block shrink-0"></span>
-      <span><span class="hidden sm:inline">Alvaro Guzman · </span>Santo Domingo, DO · UTC−4</span>
-    </div>
-    <h1 class="hero-title max-w-[21ch]">Senior full-stack engineer for payments and banking software.</h1>
-    <p class="lede mt-5 lg:mt-7 max-w-[58ch]">
-      .NET, Angular and TypeScript for 7+ years. I've shipped 60+ payment integrations, led a multi-country
-      enterprise platform, and now build RAG and AI-agent developer tooling at Clarika.
-      <span class="hidden sm:inline">Full working-day overlap with US Eastern.</span>
+    <h1 id="hero-title" class="hero-title max-w-[16ch]" data-decode>AI engineered with craft.</h1>
+    <p class="lede mt-5 lg:mt-6 max-w-[56ch]">
+      I ship LLM and agent systems real teams use every day: tool use, evals, guardrails and human approval.
+    </p>
+    <p class="mt-4 text-[15px] leading-[1.65] text-muted max-w-[60ch]">
+      Seven years of TypeScript, .NET and Angular, and 60+ payment integrations where one bad retry charges a
+      customer twice. Now I build RAG and agent tooling at Clarika, and I brought that paranoia with me.
     </p>
     <div class="flex flex-wrap gap-2.5 sm:gap-3 mt-6 lg:mt-8">
       <a href="/static/cv/alvaro-guzman-cv.pdf" download="Alvaro_Guzman_CV.pdf" class="btn btn-ink">Download résumé ↓</a>
-      <a href="/contact" class="btn btn-outline">Contact me</a>
-      <a href="#work" class="btn btn-ghost hidden sm:inline-flex">Case studies</a>
+      <a href="#shipped" class="btn btn-outline">What I've shipped</a>
     </div>
-    <p class="hidden sm:block mt-6 mono-sm leading-[1.7] max-w-[62ch]">
-      This site runs on <a href="/projects/c-copper" class="text-copper border-b border-copper hover:text-accent hover:border-accent transition-colors">c-copper</a>,
-      a web server I wrote in C. The footer shows how long it took to render this page.
+    <p class="hidden sm:block mt-6 mono-sm leading-[1.7] max-w-[66ch]">
+      The background is <span class="text-ink" data-currents-hud>water</span>: a ripple simulation I wrote in WebGL. Drag the
+      cursor through it, or click to drop a stone. The site runs on
+      <a href="/projects/c-copper" class="text-copper border-b border-copper hover:text-accent hover:border-accent transition-colors">c-copper</a>,
+      my C web server, and its demos on <a href="/playground" class="text-copper border-b border-copper hover:text-accent hover:border-accent transition-colors">Lunar</a>, my typed Lua.
     </p>
   </div>
 
   <aside aria-labelledby="availability" class="panel !p-0 self-start">
     <div class="flex items-center justify-between gap-3 px-5 pt-5 pb-3.5 border-b border-rule">
       <h2 id="availability" class="label">Availability</h2>
-      <span class="label text-accent flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-accent pulse-dot"></span>Open to offers</span>
+      <span class="label text-accent flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-accent"></span>Open to offers</span>
     </div>
     <dl class="avail px-5 pb-2">
-      <div><dt>Role</dt><dd>Senior or Staff IC</dd></div>
-      <div><dt>Engagement</dt><dd>Full-time via employer of record, or long-term contract</dd></div>
+      <div><dt>Role</dt><dd>AI engineer, senior IC</dd></div>
+      <div><dt>Commitment</dt><dd>One full-time role, via employer of record or long-term contract. My part-time contract winds down when I start</dd></div>
       <div><dt>Time zone</dt><dd>UTC−4. Full US Eastern overlap; EU afternoons</dd></div>
       <div><dt>Languages</dt><dd>English, fluent and professional. Spanish, native</dd></div>
       <div><dt>Replies</dt><dd>Within 24 hours</dd></div>
@@ -39,22 +54,134 @@
 
 <!-- Outcomes -->
 <section aria-label="Outcomes" class="rule-grid grid-cols-2 lg:grid-cols-4">
+  <a href="/projects/llm-gateway" class="p-5 lg:p-6">
+    <div class="stat">0 bytes</div>
+    <div class="outcome mt-2.5">of data egress from a bank's on-prem LLM gateway, by construction <span class="text-muted">· freelance</span></div>
+  </a>
+  <a href="#shipped" class="p-5 lg:p-6">
+    <div class="stat">RAG + agents</div>
+    <div class="outcome mt-2.5">internal developer tooling, supervised and autonomous <span class="text-muted">· Clarika</span></div>
+  </a>
   <a href="/projects/payment-gateways" class="p-5 lg:p-6">
     <div class="stat">60+</div>
     <div class="outcome mt-2.5">payment APIs integrated, maintained and scaled <span class="text-muted">· ATL Software</span></div>
   </a>
-  <a href="/projects/payment-gateways" class="p-5 lg:p-6">
-    <div class="stat">+15%</div>
-    <div class="outcome mt-2.5">conversion; my checkout work contributed <span class="text-muted">· ATL Software</span></div>
-  </a>
-  <a href="#experience" class="p-5 lg:p-6">
-    <div class="stat">Led</div>
-    <div class="outcome mt-2.5">2RConnect, a multi-country enterprise platform <span class="text-muted">· Wepsys</span></div>
-  </a>
   <a href="#experience" class="p-5 lg:p-6">
     <div class="stat">7+ yrs</div>
-    <div class="outcome mt-2.5">full-stack .NET and Angular, remote and on-site</div>
+    <div class="outcome mt-2.5">TypeScript, .NET and Angular in production, remote and on-site</div>
   </a>
+</section>
+
+<!-- Shipped to production: the systems, in the order an interviewer asks -->
+<section id="shipped" class="pt-16 lg:pt-20 scroll-mt-24">
+  <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 mb-6">
+    <div>
+      <div class="label mb-3">Shipped to production</div>
+      <h2 class="h2 max-w-[32ch]" style="text-wrap: balance">Zero egress for a bank. Agents for developers.</h2>
+    </div>
+    <a href="/work/fintech-ai" class="mono-sm tracking-[.12em] hover:text-accent transition-colors shrink-0">Fintech &amp; applied AI →</a>
+  </div>
+  <div class="rule-grid grid-cols-1 lg:grid-cols-2">
+    <article class="ship">
+      <div class="ship-head">
+        <span class="label text-accent">Banking · freelance</span>
+        <span class="label">C#/.NET · RAG · agents</span>
+      </div>
+      <h3 class="ship-title">An on-prem LLM gateway for a bank that cannot send data out</h3>
+      <dl class="ship-dl">
+        <div><dt>What it does</dt><dd>Gives the bank's internal teams one API for document understanding, retrieval-augmented answers and agent workflows, with every byte kept on infrastructure the bank controls.</dd></div>
+        <div><dt>How it's built</dt><dd>A .NET gateway owns auth, quotas and an audit trail per request. A model router puts local providers behind one contract; RAG runs as explicit stages (chunk, embed, vector search, prompt assembly); an orchestrator runs bounded, fully logged agents.</dd></div>
+        <div><dt>The decision that mattered</dt><dd>Zero egress lives in the network design. The deployment has no route to a public AI endpoint, so compliance can confirm it by inspecting the network instead of trusting a promise.</dd></div>
+      </dl>
+      <a href="/projects/llm-gateway" class="ship-link">Architecture and decisions →</a>
+    </article>
+    <article class="ship">
+      <div class="ship-head">
+        <span class="label text-accent">Developer tooling · Clarika</span>
+        <span class="label">RAG · agents · .NET</span>
+      </div>
+      <h3 class="ship-title">RAG and agent tooling for supervised and autonomous development</h3>
+      <dl class="ship-dl">
+        <div><dt>What it does</dt><dd>Internal developer tools on RAG pipelines and AI agents, used next to the enterprise .NET applications the teams ship.</dd></div>
+        <div><dt>How it's built</dt><dd>Retrieval pipelines feed the agents their context, and the same tooling runs supervised or autonomously.</dd></div>
+        <div><dt>Where I sit</dt><dd>Design and architecture decisions across distributed teams.</dd></div>
+      </dl>
+      <a href="#experience" class="ship-link">Role at Clarika →</a>
+    </article>
+  </div>
+</section>
+
+<!-- How I build agents: principles, and a replay that shows them -->
+<section id="agents" class="pt-16 lg:pt-20 scroll-mt-24">
+  <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-8 lg:gap-14">
+    <div>
+      <div class="label mb-3">How I build agents</div>
+      <h2 class="h2 max-w-[18ch]">Payments rigor, applied to models.</h2>
+      <p class="mt-5 text-[16px] leading-[1.65] max-w-[54ch]">
+        Sixty payment integrations teach you that the network fails, providers lie about state and a retry can charge someone twice.
+        Agents fail the same ways, faster. So I build them like money movement:
+      </p>
+      <ol class="principles mt-6">
+        <li><span class="principle-n">01</span><div><h3>Tools are contracts</h3><p>Every tool call is checked against a schema before it runs. A malformed call goes back to the model as an error to fix and never reaches production.</p></div></li>
+        <li><span class="principle-n">02</span><div><h3>Writes wait for a person</h3><p>Reads run freely; anything that changes a system needs approval, and every step lands in a trace you can replay.</p></div></li>
+        <li><span class="principle-n">03</span><div><h3>Retries are idempotent</h3><p>The same request twice produces one effect. I plan for timeouts, partial failures and duplicate deliveries before production finds them for me.</p></div></li>
+        <li><span class="principle-n">04</span><div><h3>Evals decide, not vibes</h3><p>A prompt or model change ships when a fixed set of cases says it helped, the same way a migration ships when its checks pass.</p></div></li>
+      </ol>
+    </div>
+
+    <div class="trace-wrap">
+      <div class="trace" data-trace role="figure" aria-label="An illustrative agent run, replayed step by step">
+        <div class="trace-head">
+          <span class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span>agent run · illustrative replay</span>
+          <button type="button" class="trace-replay" data-trace-replay>Replay</button>
+        </div>
+        <ol class="trace-body" data-trace-body>
+          <li data-k="user"><b>user</b>Update the refund policy page: refunds now take 5 business days.</li>
+          <li data-k="plan"><b>plan</b>search_docs → update_page (write: needs approval)</li>
+          <li data-k="call"><b>tool_use</b>search_docs({ query: "refund policy" })</li>
+          <li data-k="ok"><b>result</b>3 matches · page 42 "Refunds" is the source</li>
+          <li data-k="call"><b>tool_use</b>update_page({ id: "42", body: "…" })</li>
+          <li data-k="bad"><b>schema</b>id must be a number · returned to the model</li>
+          <li data-k="call"><b>tool_use</b>update_page({ id: 42, body: "…5 business days…" })</li>
+          <li data-k="hold"><b>guardrail</b>write to a public page · waiting for approval</li>
+          <li data-k="ok"><b>human</b>approved by an editor</li>
+          <li data-k="ok"><b>result</b>page 42 updated · trace saved</li>
+          <li data-k="eval"><b>eval</b>policy-answers suite · 48/48 pass</li>
+        </ol>
+      </div>
+      <script>
+        // The replay: each step appears in turn once the trace scrolls into
+        // view; the hold step pauses as an approval would. Reduced motion:
+        // all steps shown at once.
+        (function () {
+          var t = document.querySelector("[data-trace]");
+          if (!t || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var items = [].slice.call(t.querySelectorAll("[data-trace-body] > li")), timer = 0;
+          function play() {
+            clearTimeout(timer);
+            t.classList.add("playing");
+            items.forEach(function (li) { li.classList.remove("shown"); });
+            var i = 0;
+            (function next() {
+              if (i >= items.length) return;
+              var li = items[i++];
+              li.classList.add("shown");
+              timer = setTimeout(next, li.dataset.k === "hold" ? 1500 : li.dataset.k === "bad" ? 900 : 520);
+            })();
+          }
+          t.querySelector("[data-trace-replay]").addEventListener("click", play);
+          if ("IntersectionObserver" in window) {
+            var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); play(); } }, { threshold: 0.4 });
+            io.observe(t);
+          }
+        })();
+      </script>
+      <p class="mt-3 mono-sm leading-[1.7]">
+        A replay of the pattern, not a recording of a client system. The same loop runs, typed, in the
+        <a href="/playground" class="text-accent hover:text-ink">Lunar playground</a> ("Agent tool loop").
+      </p>
+    </div>
+  </div>
 </section>
 
 <!-- Experience -->
@@ -62,7 +189,7 @@
   <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 mb-6">
     <div>
       <div class="label mb-3">Experience</div>
-      <h2 class="h2">Where I've worked.</h2>
+      <h2 class="h2">Seven years, from checkout pages to agents.</h2>
     </div>
     <a href="/static/cv/alvaro-guzman-cv.pdf" download="Alvaro_Guzman_CV.pdf" class="mono-sm tracking-[.12em] hover:text-accent transition-colors shrink-0">Full résumé (PDF) ↓</a>
   </div>
@@ -80,7 +207,7 @@
       <div class="tl-when">2024 – Present</div>
       <div>
         <h3 class="tl-role">Full-Stack Developer <span class="tl-at">InsolTech</span></h3>
-        <div class="tl-type">Part-time contract · Remote</div>
+        <div class="tl-type">Part-time contract · Remote · <span class="text-copper">winding down for a full-time seat</span></div>
       </div>
       <p class="tl-what">International banking applications and B2B migration projects in Angular and .NET, plus performance work on JavaScript and C# codebases.</p>
     </li>
@@ -109,7 +236,7 @@
       <p class="tl-what">Published an Ionic Angular app giving nationwide access to radio stations across the Dominican Republic. Moved legacy Loopback and PHP APIs to .NET 5.</p>
     </li>
     <li>
-      <div class="tl-when">Nov 2019 – Present</div>
+      <div class="tl-when">Nov 2019 – 2025</div>
       <div>
         <h3 class="tl-role">Freelance Full-Stack Developer <span class="tl-at">Self-employed</span></h3>
         <div class="tl-type">Freelance · Remote</div>
@@ -119,12 +246,14 @@
   </ol>
 
   <p class="mt-5 text-[14px] leading-[1.6] text-muted max-w-[80ch]">
-    The overlapping dates are real: contract and part-time work ran alongside full-time roles. Client and bank names stay private.
+    The overlapping dates are real: contract and part-time work ran alongside full-time roles. Freelance work
+    ended in 2025, and the InsolTech contract ends when I start full-time. Client and bank names stay private.
   </p>
   <p class="mt-6 text-[16px] leading-[1.65] max-w-[80ch]">
     <span class="label mr-2">Stack</span>
-    .NET and C#, Angular and TypeScript day to day; also React, Vue, Svelte, Ionic, Laravel and PHP, Go and SignalR,
-    on SQL Server, Postgres and SQLite, deployed to Azure, Docker and Cloud Run. C, Odin and Rust for systems work.
+    LLM applications: RAG, vector search, agents with tool use, human approval and evals. TypeScript and Node, .NET and C#,
+    Angular day to day; also React, Vue, Svelte, Ionic, Go and SignalR, on SQL Server, Postgres and SQLite, deployed to
+    Azure, Docker and Cloud Run. C, Go and Odin for systems work: this site's server and the Lunar compiler.
   </p>
 </section>
 
@@ -133,26 +262,26 @@
   <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 mb-6">
     <div>
       <div class="label mb-3">Selected work</div>
-      <h2 class="h2">Three case studies.</h2>
+      <h2 class="h2">The long versions, with the trade-offs.</h2>
     </div>
     <a href="/work" class="mono-sm tracking-[.12em] hover:text-accent transition-colors shrink-0">All work →</a>
   </div>
   <div class="rule-grid grid-cols-1 md:grid-cols-3">
-    <a href="/projects/payment-gateways" class="p-6 lg:p-7 flex flex-col gap-3 min-h-[250px]">
-      <div class="label text-accent">ATL Software · 2022–2024</div>
-      <div class="text-[22px] leading-[1.15] tracking-[-.02em] font-semibold mt-1">60+ payment providers behind one checkout</div>
-      <p class="text-[15px] leading-[1.55] text-muted">An adapter contract per provider, a transaction state machine, and fraud checks ahead of capture. Checkout work contributed to a measured +15% conversion.</p>
-      <div class="mt-auto pt-3 flex items-center justify-between gap-3">
-        <span class="mono-sm">Angular · Ionic · .NET</span>
-        <span class="font-mono text-[11px] tracking-[.1em] text-accent shrink-0">Read →</span>
-      </div>
-    </a>
     <a href="/projects/llm-gateway" class="p-6 lg:p-7 flex flex-col gap-3 min-h-[250px]">
       <div class="label text-accent">Freelance engagement · Banking</div>
       <div class="text-[22px] leading-[1.15] tracking-[-.02em] font-semibold mt-1">An on-prem LLM gateway for a bank</div>
       <p class="text-[15px] leading-[1.55] text-muted">Multi-provider model routing, RAG with vector search and multi-agent orchestration in C#/.NET, with zero external data egress by construction.</p>
       <div class="mt-auto pt-3 flex items-center justify-between gap-3">
         <span class="mono-sm">C# · .NET · RAG</span>
+        <span class="font-mono text-[11px] tracking-[.1em] text-accent shrink-0">Read →</span>
+      </div>
+    </a>
+    <a href="/projects/payment-gateways" class="p-6 lg:p-7 flex flex-col gap-3 min-h-[250px]">
+      <div class="label text-accent">ATL Software · 2022–2024</div>
+      <div class="text-[22px] leading-[1.15] tracking-[-.02em] font-semibold mt-1">60+ payment providers behind one checkout</div>
+      <p class="text-[15px] leading-[1.55] text-muted">An adapter contract per provider, a transaction state machine, and fraud checks ahead of capture. Checkout work contributed to a measured +15% conversion.</p>
+      <div class="mt-auto pt-3 flex items-center justify-between gap-3">
+        <span class="mono-sm">Angular · Ionic · .NET</span>
         <span class="font-mono text-[11px] tracking-[.1em] text-accent shrink-0">Read →</span>
       </div>
     </a>
@@ -174,11 +303,11 @@
     <div class="label mb-3">Terminal</div>
     <h2 class="h3 max-w-[20ch]">Ask the server directly.</h2>
     <p class="body-muted mt-4 max-w-[44ch]">
-      A small shell wired to this site. <code class="ic">status</code> reads live numbers from
-      <code class="ic">/api/status</code> on the C server; <code class="ic">help</code> lists the rest.
+      A small shell wired into this site. <code class="ic">status</code> pulls live numbers from
+      <code class="ic">/api/status</code> on the C server that just rendered this page; <code class="ic">help</code> lists the rest.
     </p>
   </div>
-  <div class="border border-rule bg-card">
+  <div class="island border border-rule bg-card">
     <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 border-b border-rule label">
       <span>c-copper shell</span>
       <span class="normal-case tracking-[.06em] text-ink">
@@ -331,7 +460,7 @@
               ["stack", "languages & tools in active use"],
               ["routes", "http endpoints served by this binary"],
               ["framework", "c-copper internals"],
-              ["runtime", "browser-side lua runtime details"],
+              ["runtime", "lunar in the browser: compiler + lua"],
               ["repos", "public source + container images"],
               ["contact", "how to reach me"],
               ["date", "current time, utc + ast"],
@@ -370,15 +499,16 @@
 
           whoami() {
             this.println('<span class="text-accent">Alvaro Guzman</span>');
-            this.println('<span class="text-muted">Senior full-stack engineer · payments and banking software</span>');
-            this.println('<span class="text-muted">.NET · Angular · TypeScript · 7+ years · Santo Domingo, DO (UTC-4)</span>');
+            this.println('<span class="text-muted">AI engineer · LLM and agent systems</span>');
+            this.println('<span class="text-muted">TypeScript · .NET · RAG · agents · 7+ years · Santo Domingo, DO (UTC-4)</span>');
           },
 
           about() {
-            this.println('<span class="text-muted">Senior full-stack engineer for payments and banking software.</span>');
-            this.println('<span class="text-muted">60+ payment-API integrations at ATL Software; led 2RConnect,</span>');
-            this.println('<span class="text-muted">a multi-country platform, at Wepsys; now building RAG and</span>');
-            this.println('<span class="text-muted">AI-agent developer tooling at Clarika Software + Innovation.</span>');
+            this.println('<span class="text-muted">AI engineer. Builds RAG and AI-agent developer tooling at</span>');
+            this.println('<span class="text-muted">Clarika Software + Innovation, and designed an on-prem LLM</span>');
+            this.println('<span class="text-muted">gateway for a bank with zero data egress. Before that, 60+</span>');
+            this.println('<span class="text-muted">payment-API integrations at ATL Software and led 2RConnect,</span>');
+            this.println('<span class="text-muted">a multi-country platform, at Wepsys.</span>');
             this.println("");
             this.println('<span class="text-muted">Builder of c-copper (the server behind this page) and</span>');
             this.println('<span class="text-muted">Lunar, a statically-typed superset of Lua with full LSP.</span>');
@@ -386,6 +516,11 @@
 
           stack() {
             const groups = [
+              ["ai", [
+                ["RAG / vector search", "chunk, embed, retrieve, assemble"],
+                ["agents", "tool use, orchestration, logging"],
+                ["sqlite-vec", "embeddings, on-device"],
+              ]],
               ["day to day", [
                 [".NET / C#", "enterprise APIs, SignalR realtime"],
                 ["Angular", "RxJS-heavy, banking apps"],
@@ -446,19 +581,20 @@
           },
 
           runtime() {
-            this.println('<span class="text-accent">browser-side lua</span> <span class="text-muted">wasmoon</span>');
+            this.println('<span class="text-accent">lunar in the browser</span> <span class="text-muted">typed lua, compiled ahead and in-page</span>');
+            this.println("  source      : js/lunar/*.lunar, compiled to Lua at build time");
             this.println("  engine      : Lua 5.4 compiled to WebAssembly (wasmoon)");
+            this.println("  compiler    : the Lunar compiler, Go to WebAssembly, in a worker (/playground)");
             this.println("  load model  : per-route, on-demand via data-lua-module");
-            this.println("  reactivity  : signal / effect / computed (~120-line library)");
-            this.println("  dom         : hyperscript builder (h.lua)");
-            this.println("  bundle      : ~114 KiB framework + per-page module");
+            this.println("  reactivity  : signal&lt;T&gt; / effect / computed&lt;T&gt;, typed");
+            this.println("  dom         : hyperscript builder (h.lunar) over a declared dom bridge");
             this.println("  zero of     : virtual DOM, react, jsx");
           },
 
           repos() {
             this.println('<span class="text-accent">github</span>     github.com/aag2807');
             this.println("  copper-portfolio   this site, the framework");
-            this.println("  lunar              typed superset of lua + tooling");
+            this.println("  lunar              typed superset of lua: compiler, lsp, wasm build");
             this.println("");
             this.println('<span class="text-accent">docker hub</span> hub.docker.com/r/aagn2807/c_copper');
             this.println("  docker pull aagn2807/c_copper:latest");
@@ -491,9 +627,9 @@
 <!-- Contact -->
 <section class="mt-16 lg:mt-20 py-12 lg:py-14 border-t border-rule">
   <div class="label mb-3">Contact</div>
-  <h2 class="h2 max-w-[26ch]">Hiring a senior or staff engineer? Let's talk.</h2>
+  <h2 class="h2 max-w-[26ch]">Hiring an AI engineer? Let's talk.</h2>
   <p class="lede mt-5 max-w-[60ch] text-muted">
-    Email is fastest and I reply within 24 hours. Full-time through an employer of record, or a long-term contract.
+    Email reaches me fastest, and I answer within a day. Tell me what your agents need to do and what they must never do.
   </p>
   <div class="flex flex-wrap gap-2.5 mt-7">
     <a href="mailto:aagn2807@gmail.com" class="btn btn-accent">aagn2807@gmail.com</a>

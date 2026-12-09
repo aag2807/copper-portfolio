@@ -1,0 +1,63 @@
+-- A tour of Lunar: Lua with types. Every Lua program is a Lunar program;
+-- the types are checked as you type, then erased. Watch the .lua tab.
+
+-- Interfaces describe a table's shape, checked field by field.
+interface Model
+    name: string
+    contextWindow: number
+    tools?: boolean
+end
+
+-- Classes, with private state and a constructor.
+class Registry
+    private models: Model[]
+
+    constructor()
+        self.models = {}
+    end
+
+    add(model: Model): Registry
+        table.insert(self.models, model)
+        return self
+    end
+
+    -- Generics: one function, any element type, still checked.
+    find(pred: (m: Model) => boolean): Model?
+        for _, m in ipairs(self.models) do
+            if pred(m) then
+                return m
+            end
+        end
+        return nil
+    end
+
+    count(): number
+        return #self.models
+    end
+end
+
+local registry = Registry()
+    .add({ name = "small", contextWindow = 8000 })
+    .add({ name = "large", contextWindow = 200000, tools = true })
+
+-- Optional chaining and nil coalescing stop at nil instead of crashing.
+local withTools = registry.find((m: Model) => m.tools == true)
+print(`with tools: ${withTools?.name ?? "none"}`)
+print(`models: ${registry.count()}`)
+
+-- Union and literal types, narrowed by checks.
+type Role = "system" | "user" | "assistant"
+
+local function label(role: Role): string
+    return match role with
+        | "system" -> "SYS"
+        | "user" -> "USR"
+        | "assistant" -> "AI "
+    end
+end
+
+for _, role in ipairs({ "system", "user", "assistant" }) do
+    print(label(role as Role))
+end
+
+-- Try it: change contextWindow = 8000 to "8k" and read the Problems tab.

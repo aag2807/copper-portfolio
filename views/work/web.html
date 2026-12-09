@@ -4,16 +4,17 @@
   <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-8 lg:gap-12 items-end mt-7">
     <div>
       <div class="eyebrow text-accent mb-5">Web · browser runtime</div>
-      <h1 class="display max-w-[20ch]">Lua, in the browser, mounted per route.</h1>
+      <h1 class="display max-w-[20ch]">Typed Lua, in the browser, mounted per route.</h1>
     </div>
     <p class="lede-muted">
-      Pages that need interactivity declare a <code class="ic">data-lua-module</code> attribute on the body. A
-      wasmoon-compiled Lua engine boots, fetches only that module, and runs it. No virtual DOM, no React — signals +
-      hyperscript in a ~120-line Lua library.
+      The interactive pages are written in <a href="/playground" class="text-accent hover:text-ink">Lunar</a>, my typed
+      superset of Lua, and compiled to Lua at build time. A page declares a <code class="ic">data-lua-module</code>
+      attribute; a wasmoon-compiled Lua engine boots, fetches only that module, and runs it. No virtual DOM, no React:
+      typed signals and hyperscript in two small modules.
     </p>
   </div>
   <div class="rule-grid grid-cols-1 sm:grid-cols-3 mt-11">
-    <div class="p-5"><div class="label mb-2">1 · Server</div><div class="font-mono text-[13px] text-accent leading-[1.6]">stamps body<br />data-lua-module="..."</div></div>
+    <div class="p-5"><div class="label mb-2">1 · Build + server</div><div class="font-mono text-[13px] text-accent leading-[1.6]">lunar build → .lua<br />body data-lua-module="..."</div></div>
     <div class="p-5"><div class="label mb-2">2 · boot.js</div><div class="font-mono text-[13px] text-accent leading-[1.6]">reads attr,<br />mounts library + page</div></div>
     <div class="p-5"><div class="label mb-2">3 · wasmoon</div><div class="font-mono text-[13px] text-accent leading-[1.6]">lua.doFile()<br />renders into #app</div></div>
   </div>
@@ -29,72 +30,78 @@
       <div class="p-6 flex flex-col">
         <div class="label text-accent">Demo 1</div>
         <div class="text-[22px] leading-[1.15] tracking-[-.02em] font-semibold mt-3">Reactive counter</div>
-        <p class="text-[14.5px] leading-[1.55] text-muted mt-2.5">A single signal driving a text node and two button handlers. The whole demo is ~30 lines of Lua.</p>
+        <p class="text-[14.5px] leading-[1.55] text-muted mt-2.5">A single signal driving a text node and two button handlers. The whole demo is ~30 lines of Lunar, typed as <code class="ic">signal&lt;number&gt;</code>.</p>
         <span class="btn btn-sm btn-ink self-start mt-auto group-hover:bg-accent group-hover:border-accent">Run demo →</span>
       </div>
-      <pre class="code code-sm"><span class="c">-- pages/counter.lua</span>
-<span class="k">local</span> count, setCount = reactive.signal(<span class="n">0</span>)
+      <pre class="code code-sm"><span class="c">-- pages/counter.lunar (abridged)</span>
+<span class="k">import</span> { h } <span class="k">from</span> <span class="s">"h"</span>
+<span class="k">import</span> { signal } <span class="k">from</span> <span class="s">"reactive"</span>
 
-<span class="k">local</span> root = h(<span class="s">"div"</span>, {},
-    h(<span class="s">"p"</span>, {}, <span class="k">function</span>()
-        <span class="k">return</span> <span class="s">"Count: "</span>..count()
+<span class="k">local</span> (count, setCount) <span class="o">=</span> signal<span class="o">&lt;</span><span class="t">number</span><span class="o">&gt;</span>(<span class="n">0</span>)
+
+<span class="k">local</span> root <span class="o">=</span> <span class="f">h</span>(<span class="s">"div"</span>, {},
+    <span class="f">h</span>(<span class="s">"p"</span>, {}, <span class="k">function</span>(): <span class="t">string</span>
+        <span class="k">return</span> <span class="s">`count = </span><span class="e">${count()}</span><span class="s">`</span>
     <span class="k">end</span>),
-    h(<span class="s">"button"</span>, {
-        onClick = <span class="k">function</span>() setCount(count()+<span class="n">1</span>) <span class="k">end</span>,
-    }, <span class="s">"+"</span>)
+    <span class="f">h</span>(<span class="s">"button"</span>, {
+        onClick <span class="o">=</span> <span class="k">function</span>(): <span class="t">void</span> <span class="f">setCount</span>(<span class="f">count</span>() <span class="o">+</span> <span class="n">1</span>) <span class="k">end</span>,
+    }, <span class="s">"increment"</span>)
 )
 
-dom.mount(root, <span class="s">"#app"</span>)</pre>
+<span class="b">dom</span>.<span class="f">mount</span>(root, <span class="s">"#app"</span>)</pre>
     </a>
     <a href="/todos" class="rule-grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] group">
       <div class="p-6 flex flex-col">
         <div class="label text-accent">Demo 2</div>
         <div class="text-[22px] leading-[1.15] tracking-[-.02em] font-semibold mt-3">Mutable list with effect</div>
-        <p class="text-[14.5px] leading-[1.55] text-muted mt-2.5">A reactive.effect re-renders the list whenever the signal changes. Input wired via dom.on event bridging.</p>
+        <p class="text-[14.5px] leading-[1.55] text-muted mt-2.5">An effect re-renders the list whenever the typed signal changes. Handlers get a <code class="ic">DomEvent</code> from the bridge’s declarations.</p>
         <span class="btn btn-sm btn-ink self-start mt-auto group-hover:bg-accent group-hover:border-accent">Run demo →</span>
       </div>
-      <pre class="code code-sm"><span class="c">-- pages/todolist.lua</span>
-<span class="k">local</span> items, setItems = reactive.signal({})
-<span class="k">local</span> draft, setDraft = reactive.signal(<span class="s">""</span>)
+      <pre class="code code-sm"><span class="c">-- pages/todolist.lunar (excerpt)</span>
+<span class="k">local</span> (items, setItems) <span class="o">=</span> signal<span class="o">&lt;</span><span class="t">string</span>[]<span class="o">&gt;</span>({})
 
-reactive.effect(<span class="k">function</span>()
-    list.innerHTML = <span class="s">""</span>
-    <span class="k">for</span> _, v <span class="k">in</span> ipairs(items()) <span class="k">do</span>
-        dom.append(list, h(<span class="s">"li"</span>, {}, v))
+<span class="f">effect</span>(<span class="k">function</span>(): <span class="t">void</span>
+    list.innerHTML <span class="o">=</span> <span class="s">""</span>
+    <span class="k">for</span> i, v <span class="k">in</span> <span class="b">ipairs</span>(<span class="f">items</span>()) <span class="k">do</span>
+        <span class="b">dom</span>.<span class="f">append</span>(list, <span class="f">h</span>(<span class="s">"li"</span>, {}, v))
     <span class="k">end</span>
 <span class="k">end</span>)</pre>
     </a>
     <a href="/playground" class="rule-grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] group">
       <div class="p-6 flex flex-col">
         <div class="label text-accent">Demo 3</div>
-        <div class="text-[22px] leading-[1.15] tracking-[-.02em] font-semibold mt-3">Lua playground</div>
-        <p class="text-[14.5px] leading-[1.55] text-muted mt-2.5">Edit and run any module in the browser. Each run gets a fresh engine; a count hook stops runaway loops, and the two demos above run in it unmodified.</p>
+        <div class="text-[22px] leading-[1.15] tracking-[-.02em] font-semibold mt-3">Lunar playground</div>
+        <p class="text-[14.5px] leading-[1.55] text-muted mt-2.5">The Lunar compiler, built to WebAssembly, type-checks as you type in a worker: squiggles, hover types, completion, the emitted Lua line for line. Runs get a fresh engine and a loop guard.</p>
         <span class="btn btn-sm btn-ink self-start mt-auto group-hover:bg-accent group-hover:border-accent">Open playground →</span>
       </div>
-      <pre class="code code-sm"><span class="c">-- pages/playground.lua (excerpt)</span>
-<span class="k">function</span> playground.run()
-    <span class="k">local</span> src = __src
-    __src = <span class="k">nil</span>
-    <span class="k">local</span> chunk, err = load(src, <span class="s">"@playground.lua"</span>, <span class="s">"t"</span>)
-    <span class="k">if not</span> chunk <span class="k">then return</span> err <span class="k">end</span>
-    debug.sethook(trip, <span class="s">""</span>, LIMIT)
-    <span class="k">local</span> ok, e = pcall(chunk)
-    debug.sethook()
-    <span class="k">if not</span> ok <span class="k">then return</span> tostring(e) <span class="k">end</span>
+      <pre class="code code-sm"><span class="c">-- examples/agent.lunar, in the playground</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">validate</span>(call: <span class="t">ToolCall</span>): (boolean, <span class="b">string</span>)
+    <span class="k">local</span> tool <span class="o">=</span> tools[call.tool]
+    <span class="k">if</span> tool <span class="o">==</span> <span class="v">nil</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="v">false</span>, <span class="s">`unknown tool '</span><span class="e">${call.tool}</span><span class="s">'`</span>
+    <span class="k">end</span>
+    <span class="k">if</span> tool.risk <span class="o">==</span> Risk.Write <span class="k">and</span> <span class="k">type</span>(call.args.id) <span class="o">~=</span> <span class="s">"number"</span> <span class="k">then</span>
+        <span class="k">return</span> <span class="v">false</span>, <span class="s">"update_page needs a numeric id"</span>
+    <span class="k">end</span>
+    <span class="k">return</span> <span class="v">true</span>, <span class="s">"ok"</span>
 <span class="k">end</span></pre>
     </a>
     <a href="/reconcile" class="rule-grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] group">
       <div class="p-6 flex flex-col">
         <div class="label text-accent">Demo 4</div>
         <div class="text-[22px] leading-[1.15] tracking-[-.02em] font-semibold mt-3">Reconciliation checker</div>
-        <p class="text-[14.5px] leading-[1.55] text-muted mt-2.5">A ledger matched against a provider settlement report. Integer cents, one verdict per reference, verdicts re-run as you edit.</p>
+        <p class="text-[14.5px] leading-[1.55] text-muted mt-2.5">A ledger matched against a provider settlement report. Integer cents, a string enum of verdicts and an exhaustive <code class="ic">match</code>: a verdict no branch handles fails the build.</p>
         <span class="btn btn-sm btn-ink self-start mt-auto group-hover:bg-accent group-hover:border-accent">Run demo →</span>
       </div>
-      <pre class="code code-sm"><span class="c">-- pages/reconcile.lua (excerpt)</span>
-<span class="k">elseif</span> l.amount ~= s.amount <span class="k">then</span>
-    verdict = <span class="s">"Amount mismatch"</span>
-    reason = string.format(<span class="s">"Settled %s than the ledger: %s vs %s %s"</span>,
-        gap(s.amount - l.amount, l.currency), money(s.amount), money(l.amount), l.currency)</pre>
+      <pre class="code code-sm"><span class="c">-- pages/reconcile.lunar (excerpt)</span>
+<span class="k">local</span> <span class="k">function</span> <span class="f">badgeClass</span>(v: <span class="t">Verdict</span>): <span class="t">string</span>
+    <span class="k">return</span> <span class="k">match</span> v <span class="k">with</span>
+        <span class="o">|</span> Verdict.Matched <span class="o">-</span><span class="o">&gt;</span> <span class="s">"rc-ok"</span>
+        <span class="o">|</span> Verdict.MissingInSettlement <span class="o">|</span> Verdict.MissingInLedger <span class="o">-</span><span class="o">&gt;</span> <span class="s">"rc-bad"</span>
+        <span class="o">|</span> Verdict.DuplicateInSettlement <span class="o">|</span> Verdict.DuplicateInLedger <span class="o">-</span><span class="o">&gt;</span> <span class="s">"rc-bad"</span>
+        <span class="o">|</span> Verdict.CurrencyMismatch <span class="o">|</span> Verdict.AmountMismatch <span class="o">|</span> Verdict.StatusMismatch <span class="o">-</span><span class="o">&gt;</span> <span class="s">"rc-bad"</span>
+    <span class="k">end</span>
+<span class="k">end</span></pre>
     </a>
   </div>
 </section>
@@ -111,15 +118,16 @@ reactive.effect(<span class="k">function</span>()
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-7">
       <div class="flex flex-col">
         <div class="kv"><span>wasmoon</span><span>Lua 5.4 → WASM</span></div>
-        <div class="kv"><span>reactive.lua</span><span>signal / effect / computed</span></div>
-        <div class="kv"><span>h.lua</span><span>hyperscript dom builder</span></div>
-        <div class="kv"><span>manifest.json</span><span>library mount list</span></div>
-        <div class="kv"><span>pages/*.lua</span><span>fetched on demand</span></div>
+        <div class="kv"><span>reactive.lunar</span><span>signal&lt;T&gt; / effect / computed&lt;T&gt;</span></div>
+        <div class="kv"><span>h.lunar</span><span>hyperscript dom builder</span></div>
+        <div class="kv"><span>dom.d.lunar</span><span>the JS bridge, declared</span></div>
+        <div class="kv"><span>pages/*.lua</span><span>compiled, fetched on demand</span></div>
       </div>
       <div class="flex flex-col">
         <div class="kv"><span>lua-framework.js</span><span class="text-accent">~114 KiB</span></div>
-        <div class="kv"><span>3× library .lua</span><span class="text-accent">~2 KiB</span></div>
+        <div class="kv"><span>2× library .lua</span><span class="text-accent">~2 KiB</span></div>
         <div class="kv"><span>page module .lua</span><span class="text-accent">~1–2 KiB</span></div>
+        <div class="kv"><span>lunar.wasm (/playground only)</span><span class="text-accent">~2 MB gzip</span></div>
         <div class="kv"><span class="!text-ink font-semibold">non-lua routes</span><span class="text-accent font-semibold">0 bytes</span></div>
       </div>
     </div>
@@ -143,7 +151,7 @@ reactive.effect(<span class="k">function</span>()
         <div class="flex items-baseline gap-3.5"><span class="font-mono text-[11px] tracking-[.12em] text-accent">02</span><h3 class="h4">Fintech, banking, and multilingual WordPress at scale</h3></div>
         <span class="label st-wip shrink-0">Ongoing · NDA</span>
       </div>
-      <p class="body-muted mt-3.5 max-w-[60ch]">Angular and .NET applications inside banking environments. Over sixty payment-API integrations spanning fintech rails. Multilingual WordPress at enterprise scale — localized content, custom plugins, integrations against legacy systems. Client names withheld; happy to walk through any of it under NDA.</p>
+      <p class="body-muted mt-3.5 max-w-[60ch]">Angular and .NET applications inside banking environments. Over sixty payment-API integrations spanning fintech rails. Multilingual WordPress at enterprise scale: localized content, custom plugins, integrations against legacy systems. Client names withheld; happy to walk through any of it under NDA.</p>
       <div class="flex flex-wrap gap-1.5 mt-4"><span class="tag tag-sm">Angular</span><span class="tag tag-sm">.NET</span><span class="tag tag-sm">WordPress</span><span class="tag tag-sm">payment APIs</span><span class="tag tag-sm">i18n</span><span class="tag tag-sm">banking</span></div>
     </div>
   </div>

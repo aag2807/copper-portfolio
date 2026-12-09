@@ -1,0 +1,52 @@
+-- Generics and enums: a typed result type, as you would write in
+-- TypeScript, compiled to plain Lua tables.
+
+enum Status
+    Ok = "ok"
+    Err = "err"
+end
+
+interface Result<T>
+    status: Status
+    value?: T
+    error?: string
+end
+
+local function ok<T>(value: T): Result<T>
+    return { status = Status.Ok, value = value }
+end
+
+local function err<T>(message: string): Result<T>
+    return { status = Status.Err, error = message }
+end
+
+-- Parse "49.99" into integer cents, or explain why not.
+local function parseCents(text: string): Result<number>
+    local whole, frac = text:match("^(%d+)%.?(%d?%d?)$")
+    if whole == nil then
+        return err<number>(`not an amount: "${text}"`)
+    end
+    local cents = (tostring(frac) .. "00"):sub(1, 2)
+    return ok<number>(math.tointeger(tonumber(whole) * 100 + tonumber(cents)) ?? 0)
+end
+
+-- map works on any Result: T in, U out.
+local function map<T, U>(r: Result<T>, f: (value: T) => U): Result<U>
+    local value = r.value
+    if r.status == Status.Ok and value ~= nil then
+        return ok<U>(f(value))
+    end
+    return err<U>(r.error ?? "unknown")
+end
+
+local function show(r: Result<string>): string
+    return match r.status with
+        | Status.Ok -> `ok  ${r.value}`
+        | Status.Err -> `err ${r.error}`
+    end
+end
+
+for _, input in ipairs({ "49.99", "12", "1,000", "0.5" }) do
+    local cents = parseCents(input)
+    print(show(map<number, string>(cents, (c: number) => `${c} cents`)))
+end

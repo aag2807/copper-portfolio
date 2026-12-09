@@ -33,7 +33,7 @@ ACTION(writing_show)
                     {"description", "text", kWritingPosts[i].desc, NULL},
                     {"ogType", "text", "article", NULL},
                     {"published", "text", kWritingPosts[i].date, NULL},
-                    {"sky", "text", "dim", NULL}, /* long-form reading: universe.js dims */
+                    {"sky", "text", "dim", NULL}, /* long-form reading: the background dims */
                     {NULL, NULL, NULL, NULL},
                 };
                 response_status(res, 200, "OK");

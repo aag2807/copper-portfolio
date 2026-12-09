@@ -13,7 +13,9 @@
 
 #define STATIC_PREFIX "/static/"
 #define STATIC_ROOT "public"
-#define MAX_FILE_BYTES (8 * 1024 * 1024)
+// The largest asset is the Lunar compiler (lunar.wasm, ~9 MB plain, ~2.3 MB
+// gzipped from its precompressed sibling).
+#define MAX_FILE_BYTES (16 * 1024 * 1024)
 
 // gzip variants of static files, compressed once per file version. Keyed by
 // path + ETag, so an edited file (new size/mtime) misses and replaces its entry.
@@ -132,6 +134,9 @@ static const char* content_type_for(const char* path)
         return "text/html; charset=utf-8";
     if (!strcmp(dot, ".json"))
         return "application/json";
+    // Lua and Lunar sources are shown, not run, when opened directly.
+    if (!strcmp(dot, ".lua") || !strcmp(dot, ".lunar") || !strcmp(dot, ".txt") || !strcmp(dot, ".md"))
+        return "text/plain; charset=utf-8";
     if (!strcmp(dot, ".svg"))
         return "image/svg+xml";
     if (!strcmp(dot, ".png"))
@@ -180,34 +185,89 @@ int static_send_file(Request* req, Response* res, const char* full, const char* 
         return 0;
     }
 
-    if (st.st_size > MAX_FILE_BYTES)
-    {
-        response_status(res, 413, "Payload Too Large");
-        response_html(res, "<h1>413</h1>");
-        return 1;
-    }
-
     // Negotiate the variant first: the gzip one has its own ETag so caches
     // never hand gzip bytes to a client that did not ask for them.
     int compressible = gzip_compressible(content_type);
     int want_gz = compressible && st.st_size > GZIP_MIN_BYTES &&
                   gzip_accepted(request_header(req, "Accept-Encoding"));
 
+    // A precompressed sibling (lunar.wasm.gz next to lunar.wasm), written at
+    // build time, is sent as the gzip variant as is: no per-instance
+    // compression, and a file too big to send plain may still go out gzipped.
+    // It must be at least as new as the file, or it is stale and ignored.
+    char pre_path[1024];
+    struct stat pre_st;
+    int have_pre = want_gz && snprintf(pre_path, sizeof(pre_path), "%s.gz", full) < (int)sizeof(pre_path) &&
+                   stat(pre_path, &pre_st) == 0 && S_ISREG(pre_st.st_mode) && pre_st.st_mtime >= st.st_mtime &&
+                   pre_st.st_size <= MAX_FILE_BYTES;
+
+    if (st.st_size > MAX_FILE_BYTES && !have_pre)
+    {
+        response_status(res, 413, "Payload Too Large");
+        response_html(res, "<h1>413</h1>");
+        return 1;
+    }
+
     char etag[64], etag_gz[64];
     snprintf(etag, sizeof(etag), "\"%llx-%llx\"", (unsigned long long)st.st_size, (unsigned long long)st.st_mtime);
     snprintf(etag_gz, sizeof(etag_gz), "\"%llx-%llx-gz\"", (unsigned long long)st.st_size,
              (unsigned long long)st.st_mtime);
+    // The precompressed sibling's bytes differ from our own gzip output, so it
+    // gets its own tag, from its own size and mtime.
+    char etag_pre[64] = "";
+    if (have_pre)
+        snprintf(etag_pre, sizeof(etag_pre), "\"%llx-%llx-pgz\"", (unsigned long long)pre_st.st_size,
+                 (unsigned long long)pre_st.st_mtime);
+    const char* tag = have_pre ? etag_pre : want_gz ? etag_gz : etag;
 
     // Assets are not fingerprinted, so browsers must revalidate on every use;
     // the ETag keeps that to a cheap 304 when nothing changed.
     response_header(res, "Cache-Control", "public, no-cache");
+    // Static files are public. The playground runs code in a sandboxed,
+    // opaque-origin iframe, whose font, wasm and module fetches are CORS mode.
+    response_header(res, "Access-Control-Allow-Origin", "*");
+    // The playground's run frame is the one page this site may frame, and
+    // only itself may (every other response forbids framing outright).
+    size_t full_len = strlen(full);
+    if (full_len >= 13 && !strcmp(full + full_len - 13, "/sandbox.html"))
+        response_header(res, "Content-Security-Policy",
+                        "sandbox allow-scripts; frame-ancestors 'self'; connect-src 'self'; "
+                        "script-src 'self' 'wasm-unsafe-eval'; " /* no eval: programs can't reach raw JS */
+                        "form-action 'none'; base-uri 'none'");
     if (compressible) response_header(res, "Vary", "Accept-Encoding");
 
-    if (etag_matches(request_header(req, "If-None-Match"), want_gz ? etag_gz : etag))
+    if (etag_matches(request_header(req, "If-None-Match"), tag))
     {
-        response_header(res, "ETag", want_gz ? etag_gz : etag);
+        response_header(res, "ETag", tag);
         response_status(res, 304, "Not Modified");
         return 1;
+    }
+
+    if (have_pre)
+    {
+        FILE* pf = fopen(pre_path, "rb");
+        if (pf)
+        {
+            size_t pre_size = (size_t)pre_st.st_size;
+            char* pre_buf = malloc(pre_size ? pre_size : 1);
+            size_t got = pre_buf ? fread(pre_buf, 1, pre_size, pf) : 0;
+            fclose(pf);
+            if (pre_buf && got == pre_size)
+            {
+                response_header(res, "ETag", etag_pre);
+                response_header(res, "Content-Encoding", "gzip");
+                response_bytes(res, content_type, pre_buf, got);
+                free(pre_buf);
+                return 1;
+            }
+            free(pre_buf);
+        }
+        if (st.st_size > MAX_FILE_BYTES) // the sibling vanished or failed: nothing else to send
+        {
+            response_status(res, 413, "Payload Too Large");
+            response_html(res, "<h1>413</h1>");
+            return 1;
+        }
     }
 
     if (want_gz)
