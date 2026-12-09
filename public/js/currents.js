@@ -11,6 +11,12 @@
    motion: one still frame. No float render targets: the caustics without
    the ripples. No WebGL2: a still frame drawn with canvas 2D. Any error: the
    canvas is removed and the page reads exactly as it would without it.
+   Koi swim under the surface. Each one is a chain of points steered by a
+   few simple urges (wander, keep off the cards, keep apart, come and look at
+   a cursor that rests, scatter from a fast one, go for food), drawn in the
+   same glyph grid as the water, bent by the waves above it, with a shadow
+   on the floor and a wake pushed into the simulation. A click on open water
+   drops a pellet of food.
    window.currents.ripple(x, y, strength) drops a stone (the hero uses it). */
 (function () {
   "use strict";
@@ -35,7 +41,11 @@
   var ISLANDS = 16;           // cards the water breaks on, at most
   var ISLAND_SEL = ".panel, .rule-grid, .trace, .island";
   var SCROLL_PARALLAX = 0.35; // the field moves this fraction of a scroll
-  var GLYPHS = " .·:-=+*#%@|/\\~"; // 0 blank, 1-10 intensity ramp, 11 | 12 / 13 \ 14 ~
+  var KOI_MAX = 4, KSEG = 12; // fish at most; spine points sent to the GPU per fish
+  var KOI_CHAIN = 18;         // spine points simulated per fish
+  var KOI_A_DAY = 0.7, KOI_A_NIGHT = 0.85; // alpha ceiling of a fish glyph
+  var FOOD_MAX = 6, FOOD_LIFE = 9; // pellets at once; seconds before one sinks away
+  var GLYPHS = " .·:-=+*#%@|/\\~o°"; // 0 blank, 1-10 intensity ramp, 11 | 12 / 13 \ 14 ~, 15 o (eye), 16 ° (food)
 
   var root = document.documentElement;
   var canvas, gl, ctx2d;
@@ -51,6 +61,12 @@
   var scroll = 0, scrollVel = 0, lastScrollY = 0;
   var m = { x: -1e4, y: -1e4, tx: -1e4, ty: -1e4, on: 0, ton: 0 };
   var hud = null, frames = 0, fpsClock = 0, fps = 0;
+  var koi = [], food = [], koiTint = [200, 90, 50], koiA = KOI_A_DAY, pStill = 0, pSpeed = 0, clock = 0;
+  var kSpine = new Float32Array(KOI_MAX * KSEG * 2), kInfo = new Float32Array(KOI_MAX * 4);
+  var kBox = new Float32Array(KOI_MAX * 4), kFin = new Float32Array(KOI_MAX * 4);
+  var kAux = new Float32Array(KOI_MAX * 4), kEye = new Float32Array(KOI_MAX * 4);
+  var kWake = new Float32Array(KOI_MAX * 4), kWakeF = new Float32Array(4), kWakeR = new Float32Array(4);
+  var foodU = new Float32Array(FOOD_MAX * 4), ZERO4 = new Float32Array(4);
 
   function fail() {
     running = false;
@@ -73,6 +89,10 @@
     moss = hex("--color-accent", "#3f6b52");
     dim = !!(document.body && document.body.getAttribute("data-sky") === "dim");
     alphaMax = (night ? A_NIGHT : A_DAY) * (dim ? READ_DIM : 1) * (small ? 0.8 : 1);
+    // koi: the copper pushed a little toward vermilion, brighter at night
+    var to = night ? [238, 128, 78] : [190, 74, 38], km = night ? 0.45 : 0.4;
+    koiTint = copper.map(function (v, i) { return Math.round(v + (to[i] - v) * km); });
+    koiA = (night ? KOI_A_NIGHT : KOI_A_DAY) * (dim ? 0.65 : 1);
   }
 
   /* ---- glyph atlas: one row of glyphs, each exactly one cell ------------- */
@@ -98,6 +118,7 @@
     "precision highp float;",
     "uniform sampler2D uState; uniform vec2 uSize; uniform float uPx, uDamp;",
     "uniform vec4 uStick; uniform vec2 uStickF; uniform vec4 uDrop[" + DROPS + "]; uniform vec4 uIsland[" + ISLANDS + "];",
+    "uniform vec4 uKW[" + KOI_MAX + "]; uniform vec4 uKWF, uKWR;",
     "out vec4 o;",
     "float at(ivec2 c){ return texelFetch(uState, clamp(c, ivec2(0), ivec2(uSize) - 1), 0).r; }",
     "float seg(vec2 p, vec2 a, vec2 b){ vec2 ab = b - a; float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0); return length(p - a - ab * t); }",
@@ -112,6 +133,11 @@
     "  for (int i = 0; i < " + DROPS + "; i++) {",
     "    vec4 q = uDrop[i]; if (q.w == 0.0) continue;",
     "    vec2 e = p - q.xy; h -= q.w * exp(-dot(e, e) / (2.0 * q.z * q.z));",
+    "  }",
+    // each fish pushes the water aside along the front of its body
+    "  for (int i = 0; i < " + KOI_MAX + "; i++) {",
+    "    if (uKWF[i] <= 0.0) continue;",
+    "    float d = seg(p, uKW[i].xy, uKW[i].zw); h -= uKWF[i] * exp(-d * d / (2.0 * uKWR[i] * uKWR[i]));",
     "  }",
     // the cards on the page are islands: the water is held still inside them,
     // so waves reflect off their edges and wrap around them
@@ -130,8 +156,29 @@
     "uniform vec2 uGrid; uniform vec2 uCell; uniform vec2 uView;",
     "uniform float uTime, uScroll, uCalm, uWater, uPx, uCaustic, uRefract;",
     "uniform sampler2D uSim; uniform vec2 uSimSize;",
+    "uniform vec2 uKS[" + KOI_MAX * KSEG + "]; uniform vec4 uKI[" + KOI_MAX + "], uKB[" + KOI_MAX + "], uKF[" + KOI_MAX + "], uKA[" + KOI_MAX + "], uKE[" + KOI_MAX + "];",
+    "uniform int uKN; uniform vec4 uFood[" + FOOD_MAX + "];",
     "out vec4 o;",
     "float hash2(vec2 v){ return fract(sin(dot(v, vec2(12.9898, 78.233))) * 43758.5453); }",
+    "float vn(vec2 x){ vec2 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);",
+    "  return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y); }",
+    // a stroke glyph that runs along direction t
+    "float stroke(vec2 t){ float a = atan(t.y, t.x); if (a < 0.0) a += 3.14159265; return a < 0.39 || a > 2.75 ? 4.0 : a < 1.18 ? 13.0 : a < 1.96 ? 11.0 : 12.0; }",
+    // half-width of a koi body along its length (s: 0 nose, 0.8 where the tail fin starts)
+    "float kw(float s){ return s < 0.22 ? 0.42 + 0.58 * sin(s / 0.22 * 1.5708) : mix(1.0, 0.2, pow(clamp((s - 0.22) / 0.58, 0.0, 1.0), 1.25)); }",
+    // nearest point on fish k's spine: distance, s, side; dir is the spine's direction there
+    "vec3 spine(int k, vec2 p, out vec2 dir){",
+    "  float best = 1e9, s = 0.0, side = 1.0; vec2 bd = vec2(1.0, 0.0);",
+    "  for (int i = 0; i < " + (KSEG - 1) + "; i++) {",
+    "    vec2 a = uKS[k * " + KSEG + " + i], ab = uKS[k * " + KSEG + " + i + 1] - a;",
+    "    float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0);",
+    "    vec2 e = p - a - ab * t; float d = dot(e, e);",
+    "    if (d < best) { best = d; s = (float(i) + t) / " + (KSEG - 1) + ".0; side = ab.x * e.y - ab.y * e.x < 0.0 ? -1.0 : 1.0; bd = ab; }",
+    "  }",
+    "  dir = bd / max(length(bd), 1e-4);",
+    "  return vec3(sqrt(best), s, side);",
+    "}",
+    "float segd(vec2 p, vec2 a, vec2 b, out float t){ vec2 ab = b - a; t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0); return length(p - a - ab * t); }",
     "float H(vec2 p){ vec2 t = p / uPx; return texture(uSim, vec2(t.x / uSimSize.x, 1.0 - t.y / uSimSize.y)).r; }",
     // light on the pool floor: the bright web that waves focus onto the
     // bottom of a pool (an iterated warp; after the well-known water-caustic
@@ -161,6 +208,57 @@
     "  }",
     "  vec2 slope = grad * uPx;",  // height change per texel
     "  vec3 nrm = normalize(vec3(-slope * 3.0, 1.0));",
+    // the koi, seen through the moving surface
+    "  vec2 pk = p + nrm.xy * 18.0;",
+    "  float kg = 0.0, kI = 0.0, kPatch = 0.0, shade = 0.0, halo = 0.0;",
+    "  for (int k = 0; k < " + KOI_MAX + "; k++) {",
+    "    if (k >= uKN) break;",
+    "    vec4 bx = uKB[k];",
+    "    if (pk.x < bx.x || pk.x > bx.z || pk.y < bx.y || pk.y > bx.w) continue;",
+    "    vec4 inf = uKI[k], aux = uKA[k]; float L = inf.x, w = inf.y;",
+    // its shadow on the floor, below and to the right
+    "    vec2 sd; vec3 sh = spine(k, pk - vec2(w * 0.7, w * 0.95), sd);",
+    "    if (sh.y < 0.8 && sh.x < kw(sh.y) * w) shade = max(shade, aux.z);",
+    "    vec2 dir; vec3 sp = spine(k, pk, dir);",
+    "    float d = sp.x, s = sp.y, lat = sp.z * d, gg = 0.0, ii = 0.0, pt = 0.0;",
+    "    if (s < 0.8) {",
+    "      float hw = kw(s) * w;",
+    "      if (d < hw + 8.0) halo = max(halo, aux.z);",   // a band of still, empty water round the body
+    "      if (d < hw) {",
+    "        float r = d / hw, z = sqrt(max(1.0 - r * r, 0.0));",
+    "        gg = r > 0.84 ? 6.0 : 7.0 + floor(clamp(z * 1.2 - 0.2, 0.0, 0.999) * 3.0);", // + at the rim, * # % toward the back
+    "        ii = 0.55 + 0.45 * z;",
+    "        float n = vn(vec2(s * 5.0, lat / w * 1.4) + inf.z) * 0.65 + vn(vec2(s * 11.0, lat / w * 3.0) + inf.z * 1.7) * 0.35;",
+    "        if (inf.w < 0.5) pt = smoothstep(0.5, 0.56, n) * step(0.05, s);",
+    "        else if (inf.w < 1.5) pt = step(length(vec2((s - 0.13) * L, lat)), w * 0.6);",
+    "        else pt = s < 0.12 ? 1.0 : 0.85;",
+    "      }",
+    "    } else {",
+    "      float u = (s - 0.8) / 0.2;",
+    "      float fw = w * (0.22 + 0.95 * smoothstep(0.0, 1.0, u)) * (0.88 + 0.12 * sin(uTime * 5.0 + lat * 0.25 + inf.z));",
+    "      bool fork = u > 0.62 && d / fw < (u - 0.62) / 0.38 * 0.7;",
+    "      if (d < fw + 6.0 && !fork) halo = max(halo, aux.z * 0.8);",
+    "      if (d < fw && !fork) {",
+    "        float ra = lat / fw * 0.7; vec2 rd = vec2(dir.x * cos(ra) - dir.y * sin(ra), dir.x * sin(ra) + dir.y * cos(ra));",
+    "        gg = hash2(cell + floor(uTime * 3.0)) > 0.4 ? stroke(rd) : 3.0;",
+    "        ii = 0.5 - u * 0.15;",
+    "        pt = inf.w > 1.5 ? 0.75 : inf.w < 0.5 ? 0.3 : 0.0;",
+    "      }",
+    "    }",
+    "    if (gg == 0.0) {",
+    "      vec4 fb = uKF[k]; vec2 fd = fb.zw;",
+    "      for (int j = 0; j < 2; j++) {",
+    "        float side = j == 0 ? -1.0 : 1.0; vec2 nn = vec2(-fd.y, fd.x) * side;",
+    "        float ang = 0.75 + aux.x * 0.55; vec2 dirF = fd * cos(ang) + nn * sin(ang);",
+    "        vec2 base = fb.xy + nn * w * 0.8; float t;",
+    "        float dd = segd(pk, base, base + dirF * w * 1.25, t);",
+    "        if (dd < w * 0.34 * (1.0 - t * 0.55)) { gg = stroke(dirF); ii = 0.5; pt = inf.w > 1.5 ? 0.7 : 0.0; }",
+    "      }",
+    "    }",
+    "    vec4 e = uKE[k]; vec2 hc = uCell * 0.5;",
+    "    if (gg > 0.0 && ((abs(pk.x - e.x) < hc.x && abs(pk.y - e.y) < hc.y) || (abs(pk.x - e.z) < hc.x && abs(pk.y - e.w) < hc.y))) { gg = 15.0; pt = 0.0; ii = 1.0; }",
+    "    if (gg > 0.0) { kg = gg; kI = ii * aux.z; kPatch = pt; break; }",
+    "  }",
     // the floor, seen through the surface: refraction moves it
     "  vec2 q = p + nrm.xy * uRefract * 0.06 + vec2(0.0, uScroll);",
     // two layers, the second turned and scaled, so the pattern never tiles
@@ -170,6 +268,7 @@
     // curves down
     "  float focus = clamp(-lap * 3.0, -0.6, 1.0);",
     "  float I = floorLit * 0.85 * (1.0 + focus) + max(focus, 0.0) * 0.5;",
+    "  I *= 1.0 - 0.7 * shade;",
     "  float dust = step(0.988, hash2(cell)) * 0.12;",
     "  I = max(I, dust);",
     // the sun on the surface: a glint where it faces the light
@@ -196,6 +295,18 @@
     "    if (spec > 0.45) g = hash2(cell + floor(uTime * 8.0)) > 0.5 ? 7.0 : 6.0;", // a glint: * or +, twinkling
     "  }",
     "  o = vec4(g / 255.0, I * calm, clamp(spec * 1.4, 0.0, 1.0), clamp(energy * 0.9, 0.0, 1.0));",
+    // a fish under this cell (unless the sun glints off the surface above
+    // it); glyph + 32 marks it, b carries how copper it is
+    "  if (kg == 0.0 && halo > 0.5 && spec < 0.45) o = vec4(0.0);",
+    "  if (kg > 0.0 && spec < 0.45) {",
+    "    float calmK = mix(min(1.0, uCalm + 0.25), 1.0, smoothstep(0.32, 0.86, cx));",
+    "    o = vec4((kg + 32.0) / 255.0, clamp(kI * calmK * (0.82 + 0.35 * floorLit), 0.0, 1.0), kPatch, 0.0);",
+    "  }",
+    // food floats on the surface, over everything
+    "  for (int i = 0; i < " + FOOD_MAX + "; i++) {",
+    "    vec4 fd = uFood[i]; if (fd.w <= 0.0) continue;",
+    "    if (abs(p.x - fd.x) < uCell.x * 0.5 && abs(p.y - fd.y) < uCell.y * 0.5) o = vec4((32.0 + (fd.z < 3.5 ? 16.0 : 2.0)) / 255.0, fd.w, 1.0, 0.0);",
+    "  }",
     "}"
   ].join("\n");
 
@@ -205,16 +316,18 @@
     "precision highp float;",
     "uniform sampler2D uField, uAtlas;",
     "uniform vec2 uCellPx; uniform float uRows, uAlpha, uNight;",
-    "uniform vec3 uInk, uCopper, uMoss; uniform float uH;",
+    "uniform vec3 uInk, uCopper, uMoss, uKoi; uniform float uH, uKoiA;",
     "out vec4 o;",
     "void main(){",
     "  vec2 px = vec2(gl_FragCoord.x, uH - gl_FragCoord.y);",
     "  vec2 cell = floor(px / uCellPx);",
     "  vec4 f = texelFetch(uField, ivec2(cell.x, uRows - 1.0 - cell.y), 0);",
     "  float g = floor(f.r * 255.0 + 0.5);",
+    "  bool fish = g > 31.5; if (fish) g -= 32.0;",
     "  if (g < 0.5 || f.g < 0.01) { o = vec4(0.0); return; }",
     "  vec2 inCell = px - cell * uCellPx;",
     "  float a = texelFetch(uAtlas, ivec2(int(g) * int(uCellPx.x) + int(inCell.x), int(inCell.y)), 0).a;",
+    "  if (fish) { float K = min(a * f.g * uKoiA * mix(0.8, 1.0, f.b), 0.92); o = vec4(mix(uInk, uKoi, f.b) * K, K); return; }",
     "  vec3 c = mix(mix(uInk, uMoss, f.a * 0.75), uCopper, clamp(f.b * 1.2, 0.0, 1.0));",
     "  float A = a * f.g * uAlpha * (1.0 + f.b * (uNight > 0.5 ? 0.5 : 1.4) + f.a * 0.35);",
     "  A = min(A, 0.95);",
@@ -242,12 +355,12 @@
   function setupGL() {
     gl = canvas.getContext("webgl2", { premultipliedAlpha: true, alpha: true, antialias: false, powerPreference: "low-power" });
     if (!gl) return false;
-    progField = program(FS_FIELD, ["uGrid", "uCell", "uView", "uTime", "uScroll", "uCalm", "uWater", "uPx", "uCaustic", "uRefract", "uSim", "uSimSize"]);
+    progField = program(FS_FIELD, ["uGrid", "uCell", "uView", "uTime", "uScroll", "uCalm", "uWater", "uPx", "uCaustic", "uRefract", "uSim", "uSimSize", "uKS", "uKI", "uKB", "uKF", "uKA", "uKE", "uKN", "uFood"]);
     // the water needs float render targets; without them, caustics only
     water = !!(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
-    if (water) progSim = program(FS_SIM, ["uState", "uSize", "uPx", "uDamp", "uStick", "uStickF", "uDrop", "uIsland"]);
+    if (water) progSim = program(FS_SIM, ["uState", "uSize", "uPx", "uDamp", "uStick", "uStickF", "uDrop", "uIsland", "uKW", "uKWF", "uKWR"]);
     for (var k = 0; k < 2; k++) { simTex[k] = gl.createTexture(); simFbo[k] = gl.createFramebuffer(); }
-    progBlit = program(FS_BLIT, ["uField", "uAtlas", "uCellPx", "uRows", "uAlpha", "uNight", "uInk", "uCopper", "uMoss", "uH"]);
+    progBlit = program(FS_BLIT, ["uField", "uAtlas", "uCellPx", "uRows", "uAlpha", "uNight", "uInk", "uCopper", "uMoss", "uH", "uKoi", "uKoiA"]);
     vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
     var buf = gl.createBuffer();
@@ -314,6 +427,8 @@
     } else {
       V.atlas = atlas;
     }
+    if (gl && koi.length !== (W < 768 ? 2 : 3)) spawnKoi();
+    else if (gl) { for (var ki = 0; ki < koi.length; ki++) { koi[ki].x = Math.min(Math.max(koi[ki].x, 0), W); koi[ki].y = Math.min(Math.max(koi[ki].y, 0), H); } packKoi(); }
     render(true);
   }
 
@@ -338,6 +453,9 @@
     if (!first) drops.fill(0);
     gl.uniform4fv(P.uDrop, drops);
     gl.uniform4fv(P.uIsland, islands);
+    gl.uniform4fv(P.uKW, kWake);
+    gl.uniform4fv(P.uKWF, first ? kWakeF : ZERO4);
+    gl.uniform4fv(P.uKWR, kWakeR);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     simCur = nxt;
   }
@@ -367,6 +485,11 @@
     gl.uniform1f(P.uRefract, REFRACT);
     gl.uniform2f(P.uSimSize, water ? sw : 1, water ? sh : 1);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, simTex[simCur]); gl.uniform1i(P.uSim, 0);
+    gl.uniform2fv(P.uKS, kSpine);
+    gl.uniform4fv(P.uKI, kInfo); gl.uniform4fv(P.uKB, kBox); gl.uniform4fv(P.uKF, kFin);
+    gl.uniform4fv(P.uKA, kAux); gl.uniform4fv(P.uKE, kEye);
+    gl.uniform1i(P.uKN, koi.length);
+    gl.uniform4fv(P.uFood, foodU);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     // pass 2
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -385,6 +508,8 @@
     gl.uniform3f(B.uInk, ink[0] / 255, ink[1] / 255, ink[2] / 255);
     gl.uniform3f(B.uCopper, copper[0] / 255, copper[1] / 255, copper[2] / 255);
     gl.uniform3f(B.uMoss, moss[0] / 255, moss[1] / 255, moss[2] / 255);
+    gl.uniform3f(B.uKoi, koiTint[0] / 255, koiTint[1] / 255, koiTint[2] / 255);
+    gl.uniform1f(B.uKoiA, koiA);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
@@ -422,6 +547,181 @@
     x.globalAlpha = 1;
   }
 
+  /* ---- koi ---------------------------------------------------------------- */
+  // kohaku (copper patches), tancho (a copper crown), ogon (all copper)
+  var KOI_STYLE = [0, 1, 2, 0];
+  function wrapA(a) { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }
+  function kwJS(s) { return s < 0.22 ? 0.42 + 0.58 * Math.sin(s / 0.22 * 1.5708) : 1 + (0.2 - 1) * Math.pow(Math.min(1, (s - 0.22) / 0.58), 1.25); }
+
+  function spawnKoi() {
+    var n = W < 768 ? 2 : 3, lens = W < 768 ? [176, 140] : W < 1200 ? [250, 210, 176] : [300, 250, 210];
+    koi = [];
+    for (var i = 0; i < n; i++) {
+      var L = lens[i], a = Math.random() * Math.PI * 2;
+      // spread across the width, away from the very middle where the text is
+      var x = W * ((i + 0.5) / n) + (Math.random() - 0.5) * W * 0.15, y = H * (0.2 + 0.6 * Math.random());
+      var f = { L: L, w: L * 0.1, x: x, y: y, a: a, wander: a, v: 30, phase: Math.random() * 6.3,
+        seed: Math.random() * 90, style: KOI_STYLE[i], startle: 0, flee: 0, fade: reduce ? 1 : 0, moved: 0, pts: [] };
+      for (var j = 0; j < KOI_CHAIN; j++) f.pts.push([x - Math.cos(a) * j * L / (KOI_CHAIN - 1), y - Math.sin(a) * j * L / (KOI_CHAIN - 1)]);
+      koi.push(f);
+    }
+    // a few seconds of swimming, so they start out curved and spread
+    for (var k = 0; k < 240; k++) stepKoi(1 / 60, true);
+    packKoi();
+  }
+
+  function stepKoi(dt, quiet) {
+    clock += dt;
+    var nearFood = null;
+    for (var fi = food.length - 1; fi >= 0; fi--) {
+      food[fi].age += dt;
+      if (food[fi].age > FOOD_LIFE) food.splice(fi, 1);
+    }
+    for (var i = 0; i < koi.length; i++) {
+      var f = koi[i], hx = f.x, hy = f.y;
+      // wander: a slow drift of the preferred heading
+      f.wander += (Math.sin(clock * 0.31 + f.seed) * 0.6 + (Math.random() - 0.5) * 2.4) * dt;
+      var dx = Math.cos(f.wander), dy = Math.sin(f.wander);
+      var vT = 26 + f.L * 0.05, turn = 1.3;
+      // stay in the pool: a soft push back once the head nears an edge
+      var M = Math.min(170, W * 0.16), push = 0;
+      if (hx < M) { dx += (M - hx) / M * 3; push = 1; }
+      if (hx > W - M) { dx -= (hx - W + M) / M * 3; push = 1; }
+      if (hy < M) { dy += (M - hy) / M * 3; push = 1; }
+      if (hy > H - M) { dy -= (hy - H + M) / M * 3; push = 1; }
+      // keep off the cards: steer out of any card the head is about to enter
+      for (var c = 0; c < ISLANDS; c++) {
+        var bx = islands[c * 4], by = islands[c * 4 + 1], bz = islands[c * 4 + 2], bw = islands[c * 4 + 3];
+        if (bz <= bx || (bz - bx) * (bw - by) > W * H * 0.35) continue;
+        var pad = 26;
+        if (hx > bx - pad && hx < bz + pad && hy > by - pad && hy < bw + pad) {
+          var l = hx - bx + pad, r = bz + pad - hx, t = hy - by + pad, b = bw + pad - hy, mn = Math.min(l, r, t, b);
+          if (mn === l) dx -= 2.5; else if (mn === r) dx += 2.5; else if (mn === t) dy -= 2.5; else dy += 2.5;
+          push = 1;
+        }
+      }
+      // keep apart
+      for (var o = 0; o < koi.length; o++) {
+        if (o === i) continue;
+        var ex = hx - koi[o].x, ey = hy - koi[o].y, ed = Math.hypot(ex, ey), R = (f.L + koi[o].L) * 0.42;
+        if (ed < R && ed > 0.1) { dx += ex / ed * (R - ed) / R * 2; dy += ey / ed * (R - ed) / R * 2; }
+      }
+      // food first; otherwise a cursor that has rested a moment is worth a look
+      var best = null, bd = 640;
+      for (var q = 0; q < food.length; q++) {
+        var fd = Math.hypot(food[q].x - hx, food[q].y - hy);
+        if (fd < bd) { bd = fd; best = food[q]; }
+      }
+      if (best) {
+        dx += (best.x - hx) / bd * 4.5; dy += (best.y - hy) / bd * 4.5; vT *= 1.9; turn = 2.6;
+        if (bd < Math.max(10, f.w * 0.9)) {
+          food.splice(food.indexOf(best), 1);
+          if (!quiet) drop(hx, hy, 0.32, 7); // a gulp
+        }
+      } else if (canHover && m.on > 0.5 && pStill > 0.6) {
+        var px = m.x - hx, py = m.y - hy, pd = Math.hypot(px, py);
+        if (pd < 280 && pd > 1) {
+          if (pd > f.L * 0.45) { dx += px / pd * 2.6; dy += py / pd * 2.6; vT *= 0.8; }
+          else { dx += -py / pd * 2; dy += px / pd * 2; vT *= 0.55; } // circle round it, nosing in
+        }
+      }
+      // a fast cursor close by: scatter
+      if (canHover && pSpeed > 900 && Math.hypot(m.x - hx, m.y - hy) < 150) { f.startle = 0.7; f.flee = Math.atan2(hy - m.y, hx - m.x); }
+      if (f.startle > 0) {
+        f.startle -= dt;
+        dx += Math.cos(f.flee) * 7; dy += Math.sin(f.flee) * 7; vT *= 3.4; turn = 5.5;
+      }
+      // once steering takes over, the drift forgets where it was heading
+      var want = Math.atan2(dy, dx);
+      if (push) f.wander += wrapA(want - f.wander) * Math.min(1, dt * 1.5);
+      // a koi turns in an arc, never on the spot (unless it is startled)
+      if (f.startle <= 0) turn = Math.min(turn, Math.max(0.3, f.v / (0.28 * f.L)));
+      var da = wrapA(want - f.a), tm = turn * dt;
+      f.a = wrapA(f.a + Math.max(-tm, Math.min(tm, da)));
+      f.v += (vT - f.v) * (1 - Math.exp(-dt * (f.startle > 0 ? 6 : 1.6)));
+      // swim in kicks: a little faster on each beat of the tail
+      var sp = f.v * (0.82 + 0.36 * Math.max(0, Math.sin(f.phase)));
+      f.phase += dt * (2.6 + f.v * 0.07);
+      f.x += Math.cos(f.a) * sp * dt; f.y += Math.sin(f.a) * sp * dt;
+      f.moved = sp;
+      // the body follows the head, link by link
+      var seg = f.L / (KOI_CHAIN - 1);
+      f.pts[0][0] = f.x; f.pts[0][1] = f.y;
+      for (var j = 1; j < KOI_CHAIN; j++) {
+        var a0 = f.pts[j - 1], p1 = f.pts[j], lx = p1[0] - a0[0], ly = p1[1] - a0[1], ll = Math.hypot(lx, ly) || 1;
+        p1[0] = a0[0] + lx / ll * seg; p1[1] = a0[1] + ly / ll * seg;
+      }
+      if (f.fade < 1) f.fade = Math.min(1, f.fade + dt / 1.6);
+    }
+  }
+
+  // what the shaders need: the spine with the swimming wave on it, a box,
+  // the pectoral fins, the eyes, the wake
+  var tmpS = new Float32Array(KSEG * 2);
+  function packKoi() {
+    kInfo.fill(0); kBox.fill(0); kWakeF.fill(0); foodU.fill(0);
+    for (var i = 0; i < koi.length; i++) {
+      var f = koi[i], P = f.pts, last = KOI_CHAIN - 1;
+      var amp = f.L * 0.055 * (0.45 + 0.55 * Math.min(1, f.v / 45));
+      var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (var j = 0; j < KSEG; j++) {
+        var s = j / (KSEG - 1), u = s * last, i0 = Math.min(last - 1, Math.floor(u)), t = u - i0;
+        var ax = P[i0][0], ay = P[i0][1], bx = P[i0 + 1][0], by = P[i0 + 1][1];
+        var x = ax + (bx - ax) * t, y = ay + (by - ay) * t, tx = bx - ax, ty = by - ay, tl = Math.hypot(tx, ty) || 1;
+        var lat = amp * Math.pow(s, 1.4) * Math.sin(f.phase - s * 4.5);
+        x += -ty / tl * lat; y += tx / tl * lat;
+        tmpS[j * 2] = x; tmpS[j * 2 + 1] = y;
+        kSpine[(i * KSEG + j) * 2] = x; kSpine[(i * KSEG + j) * 2 + 1] = y;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+      var padB = f.w * 2.3 + 8;
+      kBox[i * 4] = x0 - padB; kBox[i * 4 + 1] = y0 - padB; kBox[i * 4 + 2] = x1 + padB + f.w * 0.7; kBox[i * 4 + 3] = y1 + padB + f.w;
+      kInfo[i * 4] = f.L; kInfo[i * 4 + 1] = f.w; kInfo[i * 4 + 2] = f.seed; kInfo[i * 4 + 3] = f.style;
+      // a point and direction along the drawn spine
+      var at = function (s) {
+        var u = s * (KSEG - 1), k = Math.min(KSEG - 2, Math.floor(u)), t = u - k;
+        var ax = tmpS[k * 2], ay = tmpS[k * 2 + 1], bx = tmpS[k * 2 + 2], by = tmpS[k * 2 + 3], l = Math.hypot(bx - ax, by - ay) || 1;
+        return [ax + (bx - ax) * t, ay + (by - ay) * t, (bx - ax) / l, (by - ay) / l];
+      };
+      var fin = at(0.24), eye = at(0.08), ew = kwJS(0.08) * f.w * 0.55;
+      kFin[i * 4] = fin[0]; kFin[i * 4 + 1] = fin[1]; kFin[i * 4 + 2] = fin[2]; kFin[i * 4 + 3] = fin[3];
+      kEye[i * 4] = eye[0] - eye[3] * ew; kEye[i * 4 + 1] = eye[1] + eye[2] * ew;
+      kEye[i * 4 + 2] = eye[0] + eye[3] * ew; kEye[i * 4 + 3] = eye[1] - eye[2] * ew;
+      // fins flare when the fish slows or turns, and paddle as it swims
+      kAux[i * 4] = 0.5 + 0.5 * Math.sin(f.phase * 0.5 + 1.3) * (f.v < 30 ? 1 : 0.5);
+      kAux[i * 4 + 2] = f.fade;
+      // the wake: the front half of the body pushes the water, harder the faster it goes
+      var mid = at(0.42);
+      kWake[i * 4] = tmpS[0]; kWake[i * 4 + 1] = tmpS[1]; kWake[i * 4 + 2] = mid[0]; kWake[i * 4 + 3] = mid[1];
+      kWakeF[i] = Math.min(0.1, f.moved * 0.0008) * f.fade;
+      kWakeR[i] = f.w * 0.75;
+    }
+    for (var q = 0; q < food.length && q < FOOD_MAX; q++) {
+      var fd = food[q];
+      foodU[q * 4] = fd.x; foodU[q * 4 + 1] = fd.y; foodU[q * 4 + 2] = fd.age;
+      foodU[q * 4 + 3] = Math.min(1, fd.age * 4) * (1 - Math.max(0, (fd.age - FOOD_LIFE + 2) / 2)) * 0.95;
+    }
+  }
+
+  function scareKoi(x, y, r) {
+    for (var i = 0; i < koi.length; i++) {
+      var f = koi[i];
+      if (Math.hypot(f.x - x, f.y - y) < r) { f.startle = 0.45; f.flee = Math.atan2(f.y - y, f.x - x); }
+    }
+  }
+  function feed(x, y) {
+    if (food.length >= FOOD_MAX) food.shift();
+    food.push({ x: x, y: y, age: 0 });
+  }
+  function shiftKoi(dy) {
+    for (var i = 0; i < koi.length; i++) {
+      var f = koi[i];
+      f.y += dy;
+      for (var j = 0; j < KOI_CHAIN; j++) f.pts[j][1] += dy;
+    }
+    for (var q = 0; q < food.length; q++) food[q].y += dy;
+  }
+
   /* ---- motion ------------------------------------------------------------ */
   function frame(now) {
     raf = 0;
@@ -440,6 +740,8 @@
     m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k;
     m.on += (m.ton - m.on) * (1 - Math.exp(-dt * 6));
     var moved = Math.hypot(m.x - px0, m.y - py0);
+    pSpeed = moved / dt;
+    pStill = moved < 0.6 ? pStill + dt : 0;
     if (m.on > 0.05 && moved > 0.2 && moved < 400) {
       stick.ax = px0; stick.ay = py0; stick.bx = m.x; stick.by = m.y;
       stick.f = Math.min(0.9, moved * 0.045) * m.on;
@@ -465,6 +767,11 @@
     simAcc += dt * SIM_STEPS;
     var steps = Math.min(6, Math.floor(simAcc));
     simAcc -= steps;
+    {
+      stepKoi(dt, false);
+      packKoi();
+      for (var kq = 0; kq < 4; kq++) kWakeF[kq] *= Math.max(1, steps); // the wake goes in on the first step only
+    }
     try { render(false, steps); } catch (e) { if (window.console) console.warn("currents:", e); fail(); return; }
     // the home page's readout
     frames++;
@@ -472,7 +779,7 @@
       fps = Math.round((frames * 1000) / (now - fpsClock));
       frames = 0; fpsClock = now;
       hud.textContent = water
-        ? "water · " + sw + "×" + sh + " wave grid · " + fps + " fps"
+        ? "water · " + sw + "×" + sh + " wave grid · " + koi.length + " koi · " + fps + " fps"
         : "currents · " + (cols * rows).toLocaleString("en-US") + " cells · " + fps + " fps";
     }
     raf = requestAnimationFrame(frame);
@@ -501,6 +808,7 @@
     // uses scroll) stay put: no redraw per scroll event.
     if (reduce || !gl) return;
     var y = scrollY;
+    shiftKoi(-(y - lastScrollY) * SCROLL_PARALLAX); // the fish are down on the floor with the light
     scrollVel += y - lastScrollY;
     lastScrollY = y;
     scroll = y;
@@ -520,10 +828,17 @@
   function ripple(x, y, strength) {
     var s = strength == null ? 1 : strength;
     drop(x, y, 1.2 * s, 10 + 10 * s);
+    scareKoi(x, y, 160 * s);
   }
   function onDown(e) {
     // a click (or a tap) drops a stone where it lands
     drop(e.clientX, e.clientY, e.pointerType === "touch" ? 0.8 : 1.1, 14);
+    if (!gl || reduce) return;
+    scareKoi(e.clientX, e.clientY, 190);
+    // on open water (not a link, a control or text you might be selecting
+    // in code), the stone is a pellet of food
+    var t = e.target;
+    if (!(t && t.closest && t.closest("a, button, input, textarea, select, label, summary, [contenteditable], [role=button], pre, code, .panel, .island, .trace, .rule-grid"))) feed(e.clientX, e.clientY);
   }
 
   function init() {
