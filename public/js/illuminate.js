@@ -50,13 +50,17 @@
     p.classList.add("ill-p");
 
     var ctx = cv.getContext("2d");
-    var size = 0, cw = 0, ch = 0, dpr = 1, cells = [], ink, copper, leaf, moss, shadow, start = 0, glint = -1, raf = 0, shown = false;
+    var size = 0, cw = 0, ch = 0, dpr = 1, lowres = false, cells = [], ink, copper, leaf, moss, shadow, start = 0, glint = -1, raf = 0, shown = false;
 
     function measure() {
       var cs = getComputedStyle(p), lh = parseFloat(cs.lineHeight) || 30;
       var lines = innerWidth < 640 ? LINES_SMALL : LINES;
       size = Math.round(lh * lines - 8);
       dpr = Math.min(devicePixelRatio || 1, 2);
+      // a standard-density screen can't draw 6px glyphs, so it gets a coarser
+      // grid and the letter itself, faint, under the glyphs
+      lowres = dpr < 1.5;
+      COLS = lowres ? 24 : 32; ROWS = lowres ? 12 : 16;
       cw = size / COLS; ch = size / ROWS;
       cv.width = Math.round(size * dpr); cv.height = Math.round(size * dpr);
       box.style.width = size + "px"; box.style.height = size + "px";
@@ -145,6 +149,17 @@
       ctx.clearRect(0, 0, size, size);
       ctx.font = "400 " + (ch * 0.86).toFixed(2) + 'px "IBM Plex Mono", ui-monospace, monospace';
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      if (lowres) { // the faint letter underneath
+        var fz = size * 0.98;
+        ctx.font = '400 ' + fz.toFixed(1) + 'px "IBM Plex Serif", Georgia, serif';
+        var m = ctx.measureText(letter);
+        ctx.textBaseline = "alphabetic";
+        ctx.globalAlpha = 0.2 * (reduce ? 1 : Math.min(1, el / DECODE_MS));
+        ctx.fillStyle = copper;
+        ctx.fillText(letter, size / 2, size / 2 + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
+        ctx.globalAlpha = 1; ctx.textBaseline = "middle";
+        ctx.font = "400 " + (ch * 0.86).toFixed(2) + 'px "IBM Plex Mono", ui-monospace, monospace';
+      }
       var gp = glint >= 0 ? (now - glint) / GLINT_MS : -1;
       if (gp > 1) { glint = -1; gp = -1; }
       for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) {

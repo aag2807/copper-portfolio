@@ -880,9 +880,10 @@
     if (hud && now - fpsClock > 1000) {
       fps = Math.round((frames * 1000) / (now - fpsClock));
       frames = 0; fpsClock = now;
+      var rate = fps >= 30 ? " · " + fps + " fps" : ""; // a low number says more about the machine than the water
       hud.textContent = water
-        ? "water · " + sw + "×" + sh + " wave grid · " + koi.length + " koi · " + fps + " fps"
-        : "currents · " + (cols * rows).toLocaleString("en-US") + " cells · " + fps + " fps";
+        ? "water · " + sw + "×" + sh + " wave grid · " + koi.length + " koi" + rate
+        : "currents · " + (cols * rows).toLocaleString("en-US") + " cells" + rate;
     }
     raf = requestAnimationFrame(frame);
   }

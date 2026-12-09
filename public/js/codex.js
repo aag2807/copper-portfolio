@@ -97,7 +97,7 @@
     var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, "aria-hidden": "true", class: "cx-svg" }, host);
     var g = el("g", {}, svg);
     // the loop's geometry
-    var R = wide ? 150 : Math.min(W * 0.24, 110), cx = wide ? Math.max(R + 120, W * 0.3) : W / 2, cy = wide ? H / 2 + 6 : R + 50;
+    var R = wide ? 150 : Math.min(W * 0.24, 110), cx = wide ? Math.max(R + 120, (W - (120 + 2 * R + 96 + 280)) / 2 + 120 + R) : W / 2, cy = wide ? H / 2 + 6 : R + 50;
     if (!wide) H = cy + R + 60, svg.setAttribute("viewBox", "0 0 " + W + " " + H), svg.setAttribute("height", H);
 
     // plate title
