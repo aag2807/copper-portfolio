@@ -1268,9 +1268,16 @@ input.rc-num { width: 11ch; }
 .codex-cap { margin-top: 10px; font-family: var(--font-mono); font-size: 11px; letter-spacing: .06em; color: var(--color-muted); }
 .cx-dash { stroke-dasharray: .015 .02 !important; }
 /* drawn in: construction first, then the loop, the stations, the gears, the notes */
-.js .codex .cx-svg path:not(.cx-dash) { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+/* only the main strokes draw in; ticks, arrowheads, spokes and the pen's
+   second pass fade, so fewer lines animate at once */
+.js .codex .cx-svg path:not(.cx-dash):not(.cx-fade):not(.cx-ghost) { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.js .codex .cx-fade, .js .codex .cx-svg .cx-ghost { opacity: 0; }
+.js .codex.drawn .cx-fade { opacity: .78; transition: opacity .9s 1.6s; }
+.js .codex.drawn .cx-construct.cx-fade { opacity: .5; transition-delay: .9s; }
+.js .codex.drawn .cx-thin.cx-fade { opacity: .6; }
+.js .codex.drawn .cx-svg .cx-ghost { opacity: .22; transition: opacity 1s 2s; }
 .js .codex .cx-svg text, .js .codex .cx-dash, .js .codex .cx-tok, .js .codex .cx-pin { opacity: 0; }
-.js .codex.drawn .cx-svg path:not(.cx-dash) { stroke-dashoffset: 0; transition: stroke-dashoffset 1.4s cubic-bezier(.5, .1, .3, 1); }
+.js .codex.drawn .cx-svg path:not(.cx-dash):not(.cx-fade):not(.cx-ghost) { stroke-dashoffset: 0; transition: stroke-dashoffset 1.4s cubic-bezier(.5, .1, .3, 1); }
 .js .codex.drawn .cx-svg text, .js .codex.drawn .cx-pin, .js .codex.drawn .cx-tok { opacity: 1; transition: opacity .8s; }
 .js .codex.drawn .cx-dash { opacity: .6; transition: opacity .8s 1.4s; }
 .js .codex.drawn .cx-loop path { transition-delay: .35s; transition-duration: 1.8s; }
@@ -1282,7 +1289,9 @@ input.rc-num { width: 11ch; }
 .js .codex.drawn .cx-tok { transition: opacity .8s 2.2s; }
 /* the gears tick like an escapement (codex.js turns them a tooth at a time) */
 @media (prefers-reduced-motion: reduce) {
-  .js .codex .cx-svg path:not(.cx-dash) { stroke-dashoffset: 0; transition: none; }
+  .js .codex .cx-svg path:not(.cx-dash):not(.cx-fade):not(.cx-ghost) { stroke-dashoffset: 0; transition: none; }
+  .js .codex .cx-fade { opacity: .78; transition: none; }
+  .js .codex .cx-svg .cx-ghost { opacity: .22; transition: none; }
   .js .codex .cx-svg text, .js .codex .cx-tok, .js .codex .cx-pin { opacity: 1; transition: none; }
 }
 @media (max-width: 640px) { .codex { padding: 18px 14px 14px; margin-top: 44px; } }

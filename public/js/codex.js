@@ -78,7 +78,7 @@
     stroke(grp, circlePts(cx, cy, r * 0.3, 0, Math.PI * 2.05, 24), "cx-ink", 0.4, false);
     for (var s = 0; s < 4; s++) { // spokes
       var a2 = s * Math.PI / 2 + 0.3;
-      stroke(grp, [[cx + Math.cos(a2) * r * 0.3, cy + Math.sin(a2) * r * 0.3], [cx + Math.cos(a2) * r * 0.82, cy + Math.sin(a2) * r * 0.82]], "cx-ink cx-thin", 0.5, false);
+      stroke(grp, [[cx + Math.cos(a2) * r * 0.3, cy + Math.sin(a2) * r * 0.3], [cx + Math.cos(a2) * r * 0.82, cy + Math.sin(a2) * r * 0.82]], "cx-ink cx-thin cx-fade", 0.5, false);
     }
     return box;
   }
@@ -112,7 +112,7 @@
     stroke(con, [[cx, cy - R - 40], [cx, cy + R + 40]], "cx-construct", 0.4, false);
     for (var t = 0; t < 24; t++) {
       var ta = t * Math.PI / 12, l = t % 6 === 0 ? 9 : 5;
-      stroke(con, [[cx + Math.cos(ta) * (R + 22), cy + Math.sin(ta) * (R + 22)], [cx + Math.cos(ta) * (R + 22 + l), cy + Math.sin(ta) * (R + 22 + l)]], "cx-construct", 0.3, false);
+      stroke(con, [[cx + Math.cos(ta) * (R + 22), cy + Math.sin(ta) * (R + 22)], [cx + Math.cos(ta) * (R + 22 + l), cy + Math.sin(ta) * (R + 22 + l)]], "cx-construct cx-fade", 0.3, false);
     }
     el("circle", { cx: cx, cy: cy, r: 2, class: "cx-pin" }, con);
 
@@ -125,7 +125,7 @@
     for (var ai = 0; ai < STATIONS.length; ai++) {
       var am = stA(ai) + Math.PI / STATIONS.length, ax = cx + Math.cos(am) * R, ay = cy + Math.sin(am) * R;
       var tx = -Math.sin(am), ty = Math.cos(am), nx = Math.cos(am), ny = Math.sin(am);
-      stroke(loop, [[ax - tx * 6 + nx * 4.5, ay - ty * 6 + ny * 4.5], [ax, ay], [ax - tx * 6 - nx * 4.5, ay - ty * 6 - ny * 4.5]], "cx-ink", 0.4, false);
+      stroke(loop, [[ax - tx * 6 + nx * 4.5, ay - ty * 6 + ny * 4.5], [ax, ay], [ax - tx * 6 - nx * 4.5, ay - ty * 6 - ny * 4.5]], "cx-ink cx-fade", 0.4, false);
     }
     // the schema check sends a bad call back: a small return arc inside the loop
     var a2 = stA(2), a3 = stA(3);
