@@ -1239,7 +1239,8 @@ input.rc-num { width: 11ch; }
    Pen lines draw themselves in, group by group, then the gears turn. */
 .codex { margin: 56px 0 0; padding: 22px 24px 18px; border-top: 2px solid var(--color-ink); border-bottom: 1px solid var(--color-rule);
   background: color-mix(in srgb, var(--color-paper) 94%, var(--color-copper)); }
-.codex-canvas { width: 100%; min-height: 200px; }
+.codex-canvas { position: relative; width: 100%; min-height: 200px; }
+.cx-layer { position: absolute; will-change: transform; transition: transform .32s cubic-bezier(.3, 1.5, .5, 1); }
 .cx-svg { display: block; overflow: visible; }
 .cx-svg path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .cx-ink { stroke: var(--color-ink); stroke-width: 1.1; opacity: .78; }
@@ -1257,8 +1258,8 @@ input.rc-num { width: 11ch; }
 .cx-dot { fill: var(--color-paper); transition: fill .3s; }
 .cx-node.on .cx-dot { fill: var(--color-copper); }
 .cx-node.on .cx-label { fill: var(--color-copper); }
-.cx-token { fill: var(--color-copper); }
-.cx-halo { fill: none; stroke: var(--color-copper); stroke-width: 1; opacity: .45; transform-box: fill-box; transform-origin: center; }
+.cx-tok { position: absolute; left: -5.5px; top: -5.5px; width: 11px; height: 11px; border-radius: 50%; background: var(--color-copper); will-change: transform; pointer-events: none; }
+.cx-halo { position: absolute; inset: -6px; border-radius: 50%; border: 1px solid var(--color-copper); opacity: .45; }
 .cx-halo.wait { animation: cx-wait 1s ease-in-out infinite; }
 @keyframes cx-wait { 50% { transform: scale(1.55); opacity: .1; } }
 .cx-mirror { transform: scaleX(-1); transition: transform .6s cubic-bezier(.3, .7, .2, 1); cursor: help; outline: none; }
@@ -1268,10 +1269,9 @@ input.rc-num { width: 11ch; }
 .cx-dash { stroke-dasharray: .015 .02 !important; }
 /* drawn in: construction first, then the loop, the stations, the gears, the notes */
 .js .codex .cx-svg path:not(.cx-dash) { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
-.js .codex .cx-svg text, .js .codex .cx-dash, .js .codex .cx-token, .js .codex .cx-halo, .js .codex .cx-pin { opacity: 0; }
+.js .codex .cx-svg text, .js .codex .cx-dash, .js .codex .cx-tok, .js .codex .cx-pin { opacity: 0; }
 .js .codex.drawn .cx-svg path:not(.cx-dash) { stroke-dashoffset: 0; transition: stroke-dashoffset 1.4s cubic-bezier(.5, .1, .3, 1); }
-.js .codex.drawn .cx-svg text, .js .codex.drawn .cx-pin, .js .codex.drawn .cx-token { opacity: 1; transition: opacity .8s; }
-.js .codex.drawn .cx-halo { opacity: .45; transition: opacity .8s 2s; }
+.js .codex.drawn .cx-svg text, .js .codex.drawn .cx-pin, .js .codex.drawn .cx-tok { opacity: 1; transition: opacity .8s; }
 .js .codex.drawn .cx-dash { opacity: .6; transition: opacity .8s 1.4s; }
 .js .codex.drawn .cx-loop path { transition-delay: .35s; transition-duration: 1.8s; }
 .js .codex.drawn .cx-node path { transition-delay: 1.2s; }
@@ -1279,13 +1279,10 @@ input.rc-num { width: 11ch; }
 .js .codex.drawn .cx-gear path { transition-delay: 1.4s; }
 .js .codex.drawn .cx-anno path { transition-delay: 2s; }
 .js .codex.drawn .cx-anno text, .js .codex.drawn .cx-mirror text { transition-delay: 2.2s; }
-.js .codex.drawn .cx-token { transition-delay: 2.2s; }
-.codex.drawn .cx-gear-a { animation: cx-spin 26s linear 3s infinite; }
-.codex.drawn .cx-gear-b { animation: cx-spin 16.7s linear 3s infinite reverse; }
-@keyframes cx-spin { to { transform: rotate(360deg); } }
-.codex.still .cx-gear-a, .codex.still .cx-gear-b { animation: none; }
+.js .codex.drawn .cx-tok { transition: opacity .8s 2.2s; }
+/* the gears tick like an escapement (codex.js turns them a tooth at a time) */
 @media (prefers-reduced-motion: reduce) {
   .js .codex .cx-svg path:not(.cx-dash) { stroke-dashoffset: 0; transition: none; }
-  .js .codex .cx-svg text, .js .codex .cx-token, .js .codex .cx-pin { opacity: 1; transition: none; }
+  .js .codex .cx-svg text, .js .codex .cx-tok, .js .codex .cx-pin { opacity: 1; transition: none; }
 }
 @media (max-width: 640px) { .codex { padding: 18px 14px 14px; margin-top: 44px; } }

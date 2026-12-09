@@ -61,21 +61,26 @@
     if (twice) el("path", { d: penPath(pts, wob * 1.6), class: cls + " cx-ghost", pathLength: 1 }, g); // the pen went over it again
     return p;
   }
-  function gear(g, cx, cy, r, teeth, cls) {
+  // each gear is its own small SVG laid over the plate (same coordinates,
+  // via its viewBox), so turning it is a compositor transform, not a
+  // repaint of the whole drawing
+  function gear(host, cx, cy, r, teeth, cls) {
+    var pad = r * 1.3, box = el("svg", { viewBox: (cx - pad) + " " + (cy - pad) + " " + pad * 2 + " " + pad * 2, width: pad * 2, height: pad * 2, "aria-hidden": "true", class: "cx-svg cx-layer " + cls }, host);
+    box.style.left = (cx - pad) + "px"; box.style.top = (cy - pad) + "px";
+    var g = el("g", {}, box);
     var pts = [], n = teeth * 4;
     for (var i = 0; i <= n; i++) {
       var a = (i / n) * Math.PI * 2, q = i % 4, rr = q === 1 || q === 2 ? r + r * 0.16 : r;
       pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
     }
-    var grp = el("g", { class: cls }, g);
+    var grp = el("g", { class: "cx-gear" }, g);
     stroke(grp, pts, "cx-ink", 0.5, true);
     stroke(grp, circlePts(cx, cy, r * 0.3, 0, Math.PI * 2.05, 24), "cx-ink", 0.4, false);
     for (var s = 0; s < 4; s++) { // spokes
       var a2 = s * Math.PI / 2 + 0.3;
       stroke(grp, [[cx + Math.cos(a2) * r * 0.3, cy + Math.sin(a2) * r * 0.3], [cx + Math.cos(a2) * r * 0.82, cy + Math.sin(a2) * r * 0.82]], "cx-ink cx-thin", 0.5, false);
     }
-    grp.style.transformOrigin = cx + "px " + cy + "px";
-    return grp;
+    return box;
   }
   function text(g, x, y, str, cls, anchor) {
     var t = el("text", { x: x.toFixed(1), y: y.toFixed(1), class: cls, "text-anchor": anchor || "start" }, g);
@@ -128,8 +133,8 @@
 
     // the gears at the heart of it: the model, and the tools it turns
     var gr = R * 0.34, gs = R * 0.2;
-    var gBig = gear(g, cx - gs * 0.55, cy + 2, gr, 14, "cx-gear cx-gear-a");
-    var gSmall = gear(g, cx - gs * 0.55 + gr + gs * 1.05, cy - gs * 0.5, gs, 9, "cx-gear cx-gear-b");
+    var gBig = gear(host, cx - gs * 0.55, cy + 2, gr, 14, "cx-gear-a");
+    var gSmall = gear(host, cx - gs * 0.55 + gr + gs * 1.05, cy - gs * 0.5, gs, 9, "cx-gear-b");
     text(g, cx - gs * 0.55, cy + gr + 24, "model", "cx-note-sm", "middle");
     text(g, cx - gs * 0.55 + gr + gs * 1.05, wide ? cy - gs * 1.75 - 6 : cy + gs * 0.9 + 16, "tools", "cx-note-sm", "middle");
 
@@ -174,8 +179,10 @@
     }
 
     // the token
-    var token = el("circle", { cx: nodes[0].x, cy: nodes[0].y, r: 5.5, class: "cx-token" }, g);
-    var halo = el("circle", { cx: nodes[0].x, cy: nodes[0].y, r: 11, class: "cx-halo" }, g);
+    // the token is an HTML element moved by transform, for the same reason
+    var token = document.createElement("span"); token.className = "cx-tok"; token.setAttribute("aria-hidden", "true");
+    var halo = document.createElement("span"); halo.className = "cx-halo"; token.appendChild(halo);
+    host.appendChild(token);
     return { svg: svg, nodes: nodes, token: token, halo: halo, cx: cx, cy: cy, R: R, gears: [gBig, gSmall], stA: stA };
   }
 
@@ -184,6 +191,7 @@
     if (!fig) return;
     var D = build(fig), shown = false, cur = 0, ang = D.stA(0), target = ang, raf = 0, last = 0, idle = 0, step = 0, hold = 0, waiting = false;
 
+    function move(x, y) { D.token.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)"; }
     function setStation(i, isHold) {
       D.nodes.forEach(function (n, j) { n.g.classList.toggle("on", j === i); });
       waiting = !!isHold;
@@ -199,8 +207,7 @@
       var dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
       ang += (target - ang) * (1 - Math.exp(-dt * 7));
       var x = D.cx + Math.cos(ang) * D.R, y = D.cy + Math.sin(ang) * D.R;
-      D.token.setAttribute("cx", x.toFixed(1)); D.token.setAttribute("cy", y.toFixed(1));
-      D.halo.setAttribute("cx", x.toFixed(1)); D.halo.setAttribute("cy", y.toFixed(1));
+      move(x, y);
       // on its own when the trace is quiet
       idle += dt;
       if (idle > 3) {
@@ -219,18 +226,28 @@
       if (i != null) setStation(i, k === "hold");
     });
 
+    // the escapement: every tick both gears advance one tooth (14 and 9
+    // teeth, so they stay meshed); between ticks nothing moves
+    var tick = 0;
+    setInterval(function () {
+      if (reduce || !shown || document.hidden || !fig.classList.contains("drawn")) return;
+      tick++;
+      D.gears[0].style.transform = "rotate(" + (tick * 360 / 14).toFixed(2) + "deg)";
+      D.gears[1].style.transform = "rotate(" + (-tick * 360 / 9).toFixed(2) + "deg)";
+    }, 1800);
     function reveal() {
-      fig.classList.add("drawn");
+      fig.classList.add("drawn", "live");
       shown = true; idle = 3; // start walking right away
       if (!reduce) { last = performance.now(); raf = requestAnimationFrame(frame); }
     }
-    if (reduce || !("IntersectionObserver" in window)) { fig.classList.add("drawn", "still"); setStation(4, false); D.token.setAttribute("cx", D.nodes[4].x); D.token.setAttribute("cy", D.nodes[4].y); D.halo.setAttribute("cx", D.nodes[4].x); D.halo.setAttribute("cy", D.nodes[4].y); }
+    if (reduce || !("IntersectionObserver" in window)) { fig.classList.add("drawn", "still"); setStation(4, false); move(D.nodes[4].x, D.nodes[4].y); }
     else {
       var io = new IntersectionObserver(function (es) {
         es.forEach(function (en) {
           if (en.isIntersecting && !fig.classList.contains("drawn")) reveal();
           else if (en.isIntersecting && !shown) { shown = true; last = performance.now(); if (!raf) raf = requestAnimationFrame(frame); }
           else if (!en.isIntersecting) shown = false;
+          fig.classList.toggle("live", en.isIntersecting);
         });
       }, { threshold: 0.35 });
       io.observe(fig);
@@ -240,7 +257,7 @@
       clearTimeout(rt);
       rt = setTimeout(function () {
         if (Math.abs(fig.clientWidth - lastW) < 8) return;
-        lastW = fig.clientWidth; D = build(fig); setStation(cur, waiting); ang = target;
+        lastW = fig.clientWidth; D = build(fig); setStation(cur, waiting); ang = target; tick = 0;
       }, 200);
     }, { passive: true });
   }
